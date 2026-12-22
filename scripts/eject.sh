@@ -39,7 +39,9 @@ else
   rm -f ./.github/workflows/rust.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
   rm -rf ./web/src/lib/platform/tauri ./web/src/lib/platform/web/wasm
   rm -f ./web/src/lib/platform/command.ts ./web/src/lib/testing/load-wasm.ts ./web/scripts/wasm.ts
-  sed -i.bak '/wasm/Id' web/vite.config.ts && rm -f ./web/vite.config.ts.bak
+  sed -i.bak '/[wW]asm/d' web/vite.config.ts
+  sed -i.bak 's|, "src/lib/platform/web/wasm/\*.js"||' web/tsconfig.json
+  rm -f ./web/vite.config.ts.bak ./web/tsconfig.json.bak
   # Without Rust, the example backend is TypeScript.
   cat >web/src/lib/platform/backend.ts <<'TS'
 import { Context, type Effect } from "effect";
@@ -85,6 +87,7 @@ export { WebPlatform as PlatformLive } from "./web/index.ts";
 TS
   pnpm pkg delete scripts.desktop scripts.bindings 'scripts["e2e:desktop"]'
   pnpm --filter web remove @tauri-apps/api @tauri-apps/plugin-http @tauri-apps/plugin-notification
+  pnpm exec vp fmt web
 fi
 
 rm -f ./scripts/eject.sh
