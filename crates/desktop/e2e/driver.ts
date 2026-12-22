@@ -140,7 +140,8 @@ export async function setUp() {
     for (const child of children) {
       child.kill();
     }
-    await rm(data, { recursive: true, force: true });
+    // WebKit's helper processes may still be writing, which once failed CI with ENOTEMPTY.
+    await rm(data, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   };
   try {
     await Promise.all(servers);
