@@ -4,14 +4,14 @@ Rust core, Tauri desktop shell and Svelte frontend. The frontend runs unchanged 
 
 ## Where code goes
 
-| Path             | Contains                                                                            | Must not                                                            |
-| ---------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `crates/core`    | All application logic, with tests                                                   | Depend on Tauri, the CLI or the frontend, or use what browsers lack |
-| `crates/cli`     | Argument parsing and output. Quickest way to run core logic                         | Contain logic                                                       |
-| `crates/storage` | Key-value storage: a JSON file, or SQLite with the `sqlite` feature                 | Depend on Tauri                                                     |
-| `crates/desktop` | Tauri setup and one-line commands                                                   | Contain logic                                                       |
-| `crates/wasm`    | `app-core` for the browser: one-line functions, and the program behind `cargo wasm` | Contain logic                                                       |
-| `web`            | SvelteKit single-page app, using Effect and Tailwind                                | Import `@tauri-apps/*` outside `platform/`                          |
+| Path             | Contains                                                                                                      | Must not                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `crates/core`    | All application logic, with tests                                                                             | Depend on Tauri, the CLI or the frontend, or use what browsers lack |
+| `crates/cli`     | Argument parsing and output, plus a terminal interface with the `tui` feature. Quickest way to run core logic | Contain logic                                                       |
+| `crates/storage` | Key-value storage: a JSON file, or SQLite with the `sqlite` feature                                           | Depend on Tauri                                                     |
+| `crates/desktop` | Tauri setup and one-line commands                                                                             | Contain logic                                                       |
+| `crates/wasm`    | `app-core` for the browser: one-line functions, and the program behind `cargo wasm`                           | Contain logic                                                       |
+| `web`            | SvelteKit single-page app, using Effect and Tailwind                                                          | Import `@tauri-apps/*` outside `platform/`                          |
 
 ## The platform
 
@@ -62,7 +62,7 @@ You only need the tools for the part you work on.
 
 - `pnpm check` and `pnpm test` cover all three. `pnpm fix` formats and auto-fixes. Run them before calling a change done.
 - `pnpm dev` serves the frontend at http://localhost:5173 and rebuilds the Rust core when it changes. Tests and builds also build it first. `pnpm desktop` runs the desktop app; add `--features sqlite` for SQLite.
-- `cargo run -- greet Ada` runs the CLI.
+- `cargo run -- greet Ada` runs the CLI. `cargo tui` opens the terminal interface.
 - `pnpm e2e` needs a browser once: `pnpm --filter web exec playwright install --no-shell chromium`.
 - `pnpm e2e:desktop` works on Linux with `webkitgtk-webdriver` installed (`webkit2gtk-driver` before Ubuntu 26.04) and skips itself elsewhere. Without a display, use `xvfb-run -a pnpm e2e:desktop`.
 
@@ -75,6 +75,16 @@ Add `?mock=<name>` to switch on a scenario from `web/src/lib/mocks`, for states 
 ```bash
 pnpm look "/?mock=greet-fails" Greet
 ```
+
+## The terminal interface
+
+`crates/cli/src/tui.rs` uses Ratatui. `App` holds the state, `handle` changes it for each key press and `draw` shows it. The tests press keys and compare the whole screen with the text files in `crates/cli/src/snapshots`, so read those to see the design. After an intended change, update them and review the difference:
+
+```bash
+INSTA_UPDATE=always cargo nextest run -p app-cli --all-features
+```
+
+It is off by default. To always include it, add `default = ["tui"]` to the features in `crates/cli/Cargo.toml`. To remove it, delete `tui.rs`, the snapshots and everything marked `feature = "tui"`.
 
 ## Conventions
 

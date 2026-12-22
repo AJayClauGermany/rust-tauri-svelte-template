@@ -1,0 +1,13 @@
+---
+source: crates/cli/src/tui.rs
+expression: "screen(&App::default())"
+---
+"App                                     "
+"                                        "
+"┌Name──────────────────────────────────┐"
+"│                                      │"
+"└──────────────────────────────────────┘"
+"                                        "
+"                                        "
+"                                        "
+"Enter greet  Esc quit                   "

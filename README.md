@@ -4,7 +4,7 @@ A template for apps that run on the desktop and as an installable web app, from 
 
 ```text
 crates/core      application logic, no Tauri
-crates/cli       command-line interface to the core
+crates/cli       command-line interface to the core, optionally with a terminal interface
 crates/storage   key-value storage, as a JSON file or SQLite
 crates/desktop   Tauri shell around the core
 crates/wasm      the core as WebAssembly, for the browser
@@ -29,9 +29,10 @@ pnpm desktop
 
 1. In `crates/desktop/tauri.conf.json`, set `productName`, `identifier` and the window `title`. Set the page title in `web/src/app.html` and the names in `web/static/manifest.webmanifest`. The contract checks that name, so update it in `contract.ts` too.
 2. Replace `crates/desktop/icon.svg` and run `pnpm --filter desktop icons`. Replace the web icons in `web/static/icons`.
-3. Replace the example feature: `greeting.rs` in the core, `greet` in the CLI, the desktop commands, the WebAssembly functions and `Backend`, `web/src/lib/greeting`, and its mocks and tests.
+3. Replace the example feature: `greeting.rs` in the core, `greet` in the CLI and its terminal interface, the desktop commands, the WebAssembly functions and `Backend`, `web/src/lib/greeting`, and its mocks and tests.
 4. In `crates/desktop/capabilities/default.json`, narrow the allowed URLs to the servers you call.
-5. Data is stored in a JSON file. For SQLite, add `default = ["sqlite"]` to the features in `crates/desktop/Cargo.toml`.
+5. The terminal interface (`cargo tui`) is left out of normal builds. To include it, add `default = ["tui"]` to the features in `crates/cli/Cargo.toml`.
+6. Data is stored in a JSON file. For SQLite, add `default = ["sqlite"]` to the features in `crates/desktop/Cargo.toml`.
 
 Only need half of it?
 

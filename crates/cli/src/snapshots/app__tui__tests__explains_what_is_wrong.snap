@@ -1,0 +1,13 @@
+---
+source: crates/cli/src/tui.rs
+expression: "screen(&enter(\"\"))"
+---
+"App                                     "
+"                                        "
+"┌Name──────────────────────────────────┐"
+"│                                      │"
+"└──────────────────────────────────────┘"
+"name must not be empty                  "
+"                                        "
+"                                        "
+"Enter greet  Esc quit                   "
