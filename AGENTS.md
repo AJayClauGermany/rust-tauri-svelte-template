@@ -68,5 +68,5 @@ pnpm look "/?mock=greet-fails" Greet
 - Rust: no `unwrap`, `expect`, `panic!` or indexing outside tests. Log with `tracing`.
 - TypeScript: Effect 4, which differs from version 3. Its documentation is in `web/node_modules/effect/AGENTS.md`; follow that over memory.
 - Test imports come from `vite-plus/test`, or from `@effect/vitest` for `it.effect`. Vite+ documentation is in `node_modules/vite-plus/docs`.
-- Style with Tailwind and the colour tokens in `web/src/app.css`, such as `bg-primary`. No shadcn-svelte components are installed. Add one only when asked: `pnpm --filter web dlx shadcn-svelte add <name>`.
+- Style with Tailwind and the colour tokens in `web/src/app.css`, such as `bg-primary`. No shadcn-svelte components are installed. Add one only when asked: `pnpm -C web dlx shadcn-svelte add <name>`.
 - Upgrade `typescript`, `vite-plus` and `@effect/tsgo` together; each `@effect/tsgo` release supports specific versions. Likewise the `specta` crates.
