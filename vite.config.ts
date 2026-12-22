@@ -3,7 +3,7 @@ import { defineConfig } from "vite-plus";
 // Workspace-wide formatting, linting and commit hooks. Build and test settings live in `web/vite.config.ts`.
 export default defineConfig({
   fmt: {
-    ignorePatterns: ["**/bindings.ts", "**/wasm/app_wasm*", "pnpm-lock.yaml"],
+    ignorePatterns: ["**/bindings.ts", "**/wasm/app_wasm*", "**/.sqlx/**", "pnpm-lock.yaml"],
     sortImports: {},
     svelte: true,
   },
@@ -24,6 +24,7 @@ export default defineConfig({
       "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
       "typescript/no-explicit-any": "error",
       "typescript/no-non-null-assertion": "error",
+      "typescript/no-unnecessary-condition": "error",
       // These misread Effect: services and errors are classes, `Effect.catch` is not a promise,
       // `return yield*` marks a failure, and `undefined` is a value.
       "eslint/max-classes-per-file": "off",
@@ -40,6 +41,39 @@ export default defineConfig({
       ],
     },
     overrides: [
+      {
+        files: ["web/src/**"],
+        rules: {
+          "eslint/no-restricted-globals": [
+            "error",
+            {
+              globals: [
+                { name: "fetch", message: "Use the `HttpClient` service." },
+                { name: "localStorage", message: "Use the `KeyValueStore` service." },
+                { name: "sessionStorage", message: "Use the `KeyValueStore` service." },
+                { name: "Notification", message: "Use the `Notifications` service." },
+              ],
+              checkGlobalObject: true,
+            },
+          ],
+          "eslint/no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                { group: ["@tauri-apps/**"], message: "Add a service to `platform.ts` instead." },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: ["web/src/lib/platform/**", "web/src/service-worker/**", "web/src/**/*.test.ts"],
+        rules: { "eslint/no-restricted-globals": "off" },
+      },
+      {
+        files: ["web/src/lib/platform/index.ts", "web/src/lib/platform/tauri/**"],
+        rules: { "eslint/no-restricted-imports": "off" },
+      },
       {
         files: ["**/*.test.ts"],
         rules: {

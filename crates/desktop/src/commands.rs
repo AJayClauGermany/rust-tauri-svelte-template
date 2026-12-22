@@ -4,5 +4,5 @@ use app_core::{GreetError, Greeting};
 
 #[tauri::command]
 pub(crate) fn greet(name: &str) -> Result<Greeting, GreetError> {
-    app_core::greet(name)
+    Ok(app_core::greet(&name.parse()?))
 }

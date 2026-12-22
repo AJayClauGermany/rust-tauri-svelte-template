@@ -9,6 +9,8 @@ target/
 .playwright/
 .screenshots/
 coverage/
+.fallow/
+mutants.out*/
 
 # Local environment
 .env

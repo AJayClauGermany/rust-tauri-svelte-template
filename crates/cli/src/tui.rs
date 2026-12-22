@@ -48,7 +48,8 @@ impl App {
                     return;
                 }
                 (KeyCode::Enter, _) => {
-                    self.outcome = Some(app_core::greet(self.name.value()));
+                    self.outcome =
+                        Some(self.name.value().parse().map(|name| app_core::greet(&name)));
                     return;
                 }
                 _ => {}

@@ -8,9 +8,13 @@ use std::path::{Path, PathBuf};
 use specta_typescript::Typescript;
 use tauri::Manager as _;
 use tauri_specta::{Builder, ErrorHandlingMode, collect_commands};
-use tracing_subscriber::EnvFilter;
+use tracing_subscriber::{EnvFilter, filter::LevelFilter, fmt::format::FmtSpan};
 
 /// Every command the frontend can call. Register new ones here.
+#[expect(
+    clippy::items_after_statements,
+    reason = "`#[tauri::command]` generates them to time async commands"
+)]
 fn ipc() -> Builder<tauri::Wry> {
     Builder::new()
         .error_handling(ErrorHandlingMode::Result)
@@ -45,8 +49,15 @@ pub fn export_bindings(path: &Path) -> Result<(), specta_typescript::Error> {
 ///
 /// Returns an error if Tauri fails to start.
 pub fn run() -> tauri::Result<()> {
+    // Shows warnings, such as SQL that takes over a second. With `RUST_LOG=tauri::ipc=trace`, also
+    // shows how long each command took.
     tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::from_default_env())
+        .with_env_filter(
+            EnvFilter::builder()
+                .with_default_directive(LevelFilter::WARN.into())
+                .from_env_lossy(),
+        )
+        .with_span_events(FmtSpan::CLOSE)
         .init();
 
     tauri::Builder::default()

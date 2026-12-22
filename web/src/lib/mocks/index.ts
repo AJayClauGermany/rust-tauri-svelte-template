@@ -16,7 +16,7 @@ const mockBackend = (methods: Partial<Backend["Service"]>) =>
  * Situations that are hard to reach by hand. During development, `/?mock=<name>` switches one on;
  * repeat the parameter to combine several. Everything a scenario does not replace stays real.
  */
-export const scenarios = {
+const scenarios = {
   "greet-pending": mockBackend({ greet: () => Effect.never }),
   "greet-fails": mockBackend({ greet: () => Effect.fail({ _tag: "NameTooLong", max: 3 }) }),
   "notifications-blocked": Layer.succeed(Notifications, {

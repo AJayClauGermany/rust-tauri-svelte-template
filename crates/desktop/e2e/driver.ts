@@ -10,7 +10,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const root = path.join(import.meta.dirname, "../../..");
 const DRIVER = "/usr/bin/WebKitWebDriver";
-export const APP_URL = "http://localhost:5173";
+const APP_URL = "http://localhost:5173";
 
 /** Why the desktop app cannot be driven here, if so. */
 export const unavailable = (() => {

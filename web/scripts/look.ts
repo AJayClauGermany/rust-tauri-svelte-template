@@ -20,6 +20,7 @@ await mkdir(directory, { recursive: true });
 
 const views = { desktop: devices["Desktop Chrome"], phone: devices["Pixel 7"] };
 const problems = new Set<string>();
+const warnings = new Set<string>();
 
 const capture = async (name: keyof typeof views, colorScheme: "light" | "dark") => {
   const page = await browser.newPage({ ...views[name], colorScheme });
@@ -27,6 +28,8 @@ const capture = async (name: keyof typeof views, colorScheme: "light" | "dark") 
   page.on("console", (message) => {
     if (message.type() === "error") {
       problems.add(message.text());
+    } else if (message.type() === "warning") {
+      warnings.add(message.text());
     }
   });
   await page.goto(new URL(target, server.resolvedUrls?.local[0]).href);
@@ -50,6 +53,9 @@ await Promise.all([
 await browser.close();
 await server.close();
 
+for (const warning of warnings) {
+  console.warn(`Page warning: ${warning}`);
+}
 for (const problem of problems) {
   console.error(`Page error: ${problem}`);
 }

@@ -13,7 +13,7 @@ web              SvelteKit single-page app, installable as a PWA
 
 ## Setup
 
-You need [Rust](https://rustup.rs), [cargo-nextest](https://nexte.st), Node.js 24, [pnpm](https://pnpm.io) and [Tauri's system libraries](https://v2.tauri.app/start/prerequisites/).
+You need [Rust](https://rustup.rs), [cargo-nextest](https://nexte.st), [cargo-deny](https://embarkstudios.github.io/cargo-deny/), [cargo-shear](https://github.com/Boshen/cargo-shear), Node.js 24, [pnpm](https://pnpm.io) and [Tauri's system libraries](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
 pnpm install
@@ -51,7 +51,9 @@ CI runs both on every change, so the split cannot quietly break.
 - **Rust:** Clippy with `pedantic`, `nursery`, `cargo` and selected `restriction` lints, cargo-nextest, and cargo-deny for vulnerabilities and licences.
 - **Web:** Vite+ for building, testing, formatting, strict type-aware linting and commit hooks. Svelte 5, SvelteKit, TypeScript 7, Tailwind 4, the shadcn-svelte registry without any components, and Effect 4 with its own diagnostics.
 - **Same app everywhere:** one Rust core, through Tauri on the desktop and as WebAssembly on the web. Storage, HTTP and notifications are services with an implementation for each. One contract tests both.
-- **No drift:** the TypeScript types come from the Rust types, with tauri-specta for the desktop and tsify for the web. Clippy keeps anything browsers lack out of the core.
+- **Architecture as rules:** Fallow finds unused code, copies and forbidden imports in the frontend. cargo-deny and cargo-shear do the same for crates. [AGENTS.md](AGENTS.md) explains when to use a type, a rule or a test.
+- **Slowness shows itself:** slow interactions and SQL are logged during development, and a profiling build works with samply.
+- **No drift:** the TypeScript types come from the Rust types, with tauri-specta for the desktop and tsify for the web. SQL is checked against the migrations while compiling. Clippy keeps anything browsers lack out of the core.
 - **Tests at every level:** cargo-nextest for Rust, Playwright for the web app without Tauri, and WebDriver for the real desktop app.
 
 `tauri-specta` and `specta` are release candidates, so their versions are pinned exactly.

@@ -19,6 +19,7 @@ jobs:
           node-version-file: .node-version
           cache: true
       - run: vp check
+      - run: vp run structure
       - run: vp run --filter web check
       # The Vite plugin in `web/scripts/wasm.ts` builds the Rust code for the browser first.
       - run: vp run --filter web test

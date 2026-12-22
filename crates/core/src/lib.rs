@@ -4,4 +4,4 @@
 
 mod greeting;
 
-pub use greeting::{GreetError, Greeting, MAX_NAME_LENGTH, greet};
+pub use greeting::{GreetError, Greeting, MAX_NAME_LENGTH, Name, greet};
