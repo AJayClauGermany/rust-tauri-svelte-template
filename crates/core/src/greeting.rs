@@ -8,6 +8,7 @@ pub const MAX_NAME_LENGTH: u32 = 50;
 /// A greeting for one person.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "specta", derive(specta::Type))]
+#[cfg_attr(feature = "wasm", derive(tsify::Tsify))]
 pub struct Greeting {
     /// Text to show to the user.
     pub message: String,
@@ -18,6 +19,7 @@ pub struct Greeting {
 /// Serialised with a `_tag` field so the frontend can use it as an Effect error unchanged.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, Serialize, Deserialize)]
 #[cfg_attr(feature = "specta", derive(specta::Type))]
+#[cfg_attr(feature = "wasm", derive(tsify::Tsify))]
 #[serde(tag = "_tag")]
 pub enum GreetError {
     /// The name was empty or only whitespace.
@@ -65,22 +67,22 @@ pub fn greet(name: &str) -> Result<Greeting, GreetError> {
 mod tests {
     use super::*;
 
-    #[derive(Deserialize)]
-    struct Case {
-        name: String,
-        greeting: Option<Greeting>,
-        error: Option<GreetError>,
+    #[test]
+    fn ignores_surrounding_whitespace() {
+        assert_eq!(greet("  Ada ").unwrap().message, "Hello, Ada!");
     }
 
-    /// The web version of `greet` has to pass the same cases.
     #[test]
-    fn fulfils_the_contract() {
-        let cases: Vec<Case> =
-            serde_json::from_str(include_str!("../../../contracts/greet.json")).unwrap();
-        for case in cases {
-            let result = greet(&case.name);
-            assert_eq!(result.clone().ok(), case.greeting, "{:?}", case.name);
-            assert_eq!(result.err(), case.error, "{:?}", case.name);
-        }
+    fn rejects_blank_names() {
+        assert_eq!(greet(" \t"), Err(GreetError::EmptyName));
+    }
+
+    #[test]
+    fn counts_characters_rather_than_bytes() {
+        assert!(greet(&"é".repeat(50)).is_ok());
+        assert_eq!(
+            greet(&"é".repeat(51)),
+            Err(GreetError::NameTooLong { max: 50 })
+        );
     }
 }

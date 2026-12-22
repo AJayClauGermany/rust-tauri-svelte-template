@@ -1,0 +1,49 @@
+# This crate also runs in the browser. The standard library compiles there in full, but these parts
+# fail when called, so forbid them. Clippy reads only the nearest file, hence the repetition of the
+# settings from the root.
+allow-dbg-in-tests = true
+allow-expect-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+allow-unwrap-in-tests = true
+
+disallowed-types = [
+  { path = "std::fs::File", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::OpenOptions", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::net::TcpListener", reason = "browsers have no sockets; see AGENTS.md" },
+  { path = "std::net::TcpStream", reason = "browsers have no sockets; see AGENTS.md" },
+  { path = "std::net::UdpSocket", reason = "browsers have no sockets; see AGENTS.md" },
+  { path = "std::process::Command", reason = "browsers have no processes; see AGENTS.md" },
+  { path = "std::time::Instant", reason = "panics in browsers; take the time as an argument, or use `web-time`" },
+  { path = "std::time::SystemTime", reason = "panics in browsers; take the time as an argument, or use `jiff`" },
+]
+disallowed-methods = [
+  { path = "std::env::current_dir", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::env::temp_dir", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::env::var", reason = "browsers have no environment variables; take the value as an argument" },
+  { path = "std::env::var_os", reason = "browsers have no environment variables; take the value as an argument" },
+  { path = "std::fs::canonicalize", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::copy", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::create_dir", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::create_dir_all", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::exists", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::metadata", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::read", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::read_dir", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::read_to_string", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::remove_dir", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::remove_dir_all", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::remove_file", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::rename", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::fs::write", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::path::Path::canonicalize", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::path::Path::exists", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::path::Path::is_dir", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::path::Path::is_file", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::path::Path::metadata", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::path::Path::read_dir", reason = "browsers have no file system; see AGENTS.md" },
+  { path = "std::thread::scope", reason = "browsers have no threads" },
+  { path = "std::thread::sleep", reason = "browsers cannot block" },
+  { path = "std::thread::spawn", reason = "browsers have no threads" },
+]

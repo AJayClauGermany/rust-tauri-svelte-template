@@ -2,7 +2,6 @@ import { Effect, Equal, Schema } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import { KeyValueStore } from "effect/persistence";
 
-import greetCases from "../../../../contracts/greet.json" with { type: "json" };
 import { Backend } from "./backend.ts";
 import { Notifications } from "./notifications.ts";
 import type { Platform } from "./platform.ts";
@@ -22,15 +21,13 @@ type Check = Effect.Effect<void, unknown, Platform>;
 
 const greets: Check = Effect.gen(function* () {
   const backend = yield* Backend;
-  for (const { name, greeting, error } of greetCases) {
-    const outcome = yield* backend.greet(name).pipe(
-      Effect.match({
-        onSuccess: (actual) => ({ greeting: actual }),
-        onFailure: (actual) => ({ error: actual }),
-      }),
-    );
-    yield* expectEqual(outcome, greeting === undefined ? { error } : { greeting });
-  }
+  // `app-core` tests the logic. This tests the way to it, for results and for errors with fields.
+  yield* expectEqual(yield* backend.greet("Zoë"), { message: "Hello, Zoë!" });
+  yield* expectEqual(yield* Effect.flip(backend.greet("")), { _tag: "EmptyName" });
+  yield* expectEqual(yield* Effect.flip(backend.greet("a".repeat(51))), {
+    _tag: "NameTooLong",
+    max: 50,
+  });
 });
 
 const stores: Check = Effect.gen(function* () {

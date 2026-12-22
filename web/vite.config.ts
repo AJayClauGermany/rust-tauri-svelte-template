@@ -4,8 +4,11 @@ import tailwindcss from "@tailwindcss/vite";
 import { svelteTesting } from "@testing-library/svelte/vite";
 import { defineConfig } from "vite-plus";
 
+import { rustWasm } from "./scripts/wasm.ts";
+
 export default defineConfig({
   plugins: [
+    rustWasm(),
     tailwindcss(),
     sveltekit({
       compilerOptions: { runes: true },
@@ -21,5 +24,6 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.ts"],
+    setupFiles: ["src/lib/testing/load-wasm.ts"],
   },
 });

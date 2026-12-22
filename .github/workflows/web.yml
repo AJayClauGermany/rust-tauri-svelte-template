@@ -13,13 +13,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
       - uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version-file: .node-version
           cache: true
       - run: vp check
       - run: vp run --filter web check
+      # The Vite plugin in `web/scripts/wasm.ts` builds the Rust code for the browser first.
       - run: vp run --filter web test
+      - name: Check that the generated types are up to date
+        run: git diff --exit-code
       - run: vp run --filter web build
       - run: vp exec --filter web playwright install --with-deps --no-shell chromium
       - run: vp run --filter web e2e

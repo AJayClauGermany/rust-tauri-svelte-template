@@ -24,6 +24,7 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --exclude app-desktop --all-targets --all-features -- -D warnings
       - run: cargo nextest run --locked --workspace --exclude app-desktop --all-features --profile ci
+      - run: cargo lint-wasm
       - run: cargo test --locked --workspace --exclude app-desktop --doc
 
   dependencies:

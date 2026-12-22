@@ -2,3 +2,7 @@
 # Without Tauri, and with it.
 lint = "clippy --all-targets --all-features -- -D warnings"
 lint-all = "clippy --workspace --all-targets --all-features -- -D warnings"
+# Checks the code that also runs in the browser, for the browser.
+lint-wasm = "clippy --package app-wasm --lib --target wasm32-unknown-unknown -- -D warnings"
+# Builds the WebAssembly package that the frontend uses.
+wasm = "run --quiet --package app-wasm"

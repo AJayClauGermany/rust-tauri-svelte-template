@@ -19,5 +19,5 @@
     ]
   },
   "include": ["src", "e2e", "scripts", "*.config.ts"],
-  "exclude": ["src/service-worker"]
+  "exclude": ["src/service-worker", "src/lib/platform/web/wasm/*.js"]
 }

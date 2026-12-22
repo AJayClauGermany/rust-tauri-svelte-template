@@ -83,3 +83,10 @@ codegen-units = 1
 lto = true
 panic = "abort"
 strip = true
+
+# For the browser, where download size matters more than speed.
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+# wasm-bindgen reads these sections, then removes them itself.
+strip = "none"

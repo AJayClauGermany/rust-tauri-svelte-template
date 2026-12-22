@@ -1,22 +1,14 @@
 import { Effect, Layer } from "effect";
 
-import { Backend, type GreetError } from "../backend.ts";
+import { Backend } from "../backend.ts";
+import { call } from "../command.ts";
+import init, { greet } from "./wasm/app_wasm.js";
+import wasm from "./wasm/app_wasm_bg.wasm?url";
 
-const MAX_NAME_LENGTH = 50;
-
-/**
- * The backend without Rust. `contracts/` holds the cases that keep it in line with `app-core`. For
- * logic too big to write twice, call a server here instead.
- */
-export const WebBackend = Layer.succeed(Backend, {
-  greet: Effect.fn("WebBackend.greet")(function* (input: string) {
-    const name = input.trim();
-    if (name === "") {
-      return yield* Effect.fail<GreetError>({ _tag: "EmptyName" });
-    }
-    if (Array.from(name).length > MAX_NAME_LENGTH) {
-      return yield* Effect.fail<GreetError>({ _tag: "NameTooLong", max: MAX_NAME_LENGTH });
-    }
-    return { message: `Hello, ${name}!` };
-  }),
-});
+/** Runs `app-core` in the browser, as WebAssembly. */
+export const WebBackend = Layer.effect(
+  Backend,
+  Effect.promise(() => init({ module_or_path: wasm })).pipe(
+    Effect.as({ greet: (name) => call(() => greet(name)) }),
+  ),
+);

@@ -1,8 +1,8 @@
 import { Effect, Layer } from "effect";
 import { KeyValueStore } from "effect/persistence";
 
+import { call } from "../command.ts";
 import { commands, type StorageError } from "./bindings.ts";
-import { call } from "./command.ts";
 
 const run = <A>(method: string, command: Parameters<typeof call<A, StorageError>>[0]) =>
   call(command).pipe(

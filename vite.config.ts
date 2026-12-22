@@ -3,12 +3,12 @@ import { defineConfig } from "vite-plus";
 // Workspace-wide formatting, linting and commit hooks. Build and test settings live in `web/vite.config.ts`.
 export default defineConfig({
   fmt: {
-    ignorePatterns: ["**/bindings.ts", "pnpm-lock.yaml"],
+    ignorePatterns: ["**/bindings.ts", "**/wasm/app_wasm*", "pnpm-lock.yaml"],
     sortImports: {},
     svelte: true,
   },
   lint: {
-    ignorePatterns: ["**/bindings.ts"],
+    ignorePatterns: ["**/bindings.ts", "**/wasm/app_wasm*"],
     // `typeCheck` stays off: it cannot read `.svelte` files, so `svelte-check` does all type checking.
     options: { typeAware: true, denyWarnings: true },
     plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "vitest"],

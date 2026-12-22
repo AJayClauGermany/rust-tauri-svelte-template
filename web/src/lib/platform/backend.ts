@@ -1,14 +1,11 @@
 import { Context, type Effect } from "effect";
 
-export interface Greeting {
-  readonly message: string;
-}
+// Generated from the Rust types.
+import type { GreetError, Greeting } from "./web/wasm/app_wasm.js";
 
-export type GreetError =
-  | { readonly _tag: "EmptyName" }
-  | { readonly _tag: "NameTooLong"; readonly max: number };
+export type { GreetError, Greeting };
 
-/** Your own application logic. In the desktop app this is Rust. */
+/** Your own application logic: `app-core`, in Rust. */
 export class Backend extends Context.Service<
   Backend,
   {

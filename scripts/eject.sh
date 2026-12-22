@@ -22,7 +22,7 @@ if [[ "$target" == rust ]]; then
   if [[ "$(git config --get core.hooksPath)" == .vite-hooks/_ ]]; then
     git config --unset core.hooksPath
   fi
-  rm -rf ./web ./crates/desktop ./node_modules ./.vite-hooks
+  rm -rf ./web ./crates/desktop ./crates/wasm ./node_modules ./.vite-hooks
   rm -f ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./vite.config.ts ./.node-version
   rm -rf ./.github/drafts
   rm -f ./.github/workflows/web.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
@@ -32,7 +32,49 @@ else
   rm -f ./Cargo.toml ./Cargo.lock ./clippy.toml ./deny.toml ./rust-toolchain.toml ./rustfmt.toml
   rm -rf ./.github/drafts
   rm -f ./.github/workflows/rust.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
-  rm -rf ./web/src/lib/platform/tauri
+  rm -rf ./web/src/lib/platform/tauri ./web/src/lib/platform/web/wasm
+  rm -f ./web/src/lib/platform/command.ts ./web/src/lib/testing/load-wasm.ts ./web/scripts/wasm.ts
+  sed -i.bak '/wasm/Id' web/vite.config.ts && rm -f ./web/vite.config.ts.bak
+  # Without Rust, the example backend is TypeScript.
+  cat >web/src/lib/platform/backend.ts <<'TS'
+import { Context, type Effect } from "effect";
+
+export interface Greeting {
+  readonly message: string;
+}
+
+export type GreetError =
+  | { readonly _tag: "EmptyName" }
+  | { readonly _tag: "NameTooLong"; readonly max: number };
+
+/** Your own application logic, or calls to a server. */
+export class Backend extends Context.Service<
+  Backend,
+  {
+    readonly greet: (name: string) => Effect.Effect<Greeting, GreetError>;
+  }
+>()("web/lib/platform/Backend") {}
+TS
+  cat >web/src/lib/platform/web/backend.ts <<'TS'
+import { Effect, Layer } from "effect";
+
+import { Backend, type GreetError } from "../backend.ts";
+
+const MAX_NAME_LENGTH = 50;
+
+export const WebBackend = Layer.succeed(Backend, {
+  greet: Effect.fn("WebBackend.greet")(function* (input: string) {
+    const name = input.trim();
+    if (name === "") {
+      return yield* Effect.fail<GreetError>({ _tag: "EmptyName" });
+    }
+    if (Array.from(name).length > MAX_NAME_LENGTH) {
+      return yield* Effect.fail<GreetError>({ _tag: "NameTooLong", max: MAX_NAME_LENGTH });
+    }
+    return { message: `Hello, ${name}!` };
+  }),
+});
+TS
   cat >web/src/lib/platform/index.ts <<'TS'
 export { WebPlatform as PlatformLive } from "./web/index.ts";
 TS
