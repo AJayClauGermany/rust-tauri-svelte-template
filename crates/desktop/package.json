@@ -8,11 +8,14 @@
     "bindings": "UPDATE_BINDINGS=1 cargo nextest run -p app-desktop --test bindings",
     "icons": "tauri icon icon.svg",
     "fix": "cargo fmt --all",
-    "check": "cargo fmt --all --check && cargo lint-all",
+    "check": "cargo fmt --all --check && cargo lint-all && tsc --noEmit",
     "test": "cargo nextest run --workspace --all-features && cargo test --workspace --doc",
     "e2e": "cargo build -p app-desktop && vp test"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.1"
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^24.0.0",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
   }
 }

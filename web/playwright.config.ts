@@ -6,7 +6,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Cloud sandboxes may ship their own Chromium, whose version rarely matches Playwright's.
 const preinstalled = path.join(process.env["PLAYWRIGHT_BROWSERS_PATH"] ?? "", "chromium");
-const launchOptions = existsSync(preinstalled) ? { executablePath: preinstalled } : {};
+// The full browser, because Playwright's default headless shell lacks notifications and installing.
+const launchOptions = existsSync(preinstalled)
+  ? { executablePath: preinstalled }
+  : { channel: "chromium" };
 
 const isCI = process.env["CI"] !== undefined;
 

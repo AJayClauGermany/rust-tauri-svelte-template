@@ -49,8 +49,8 @@ You only need the tools for the part you work on.
 - `pnpm check` and `pnpm test` cover all three. `pnpm fix` formats and auto-fixes. Run them before calling a change done.
 - `pnpm dev` serves the frontend at http://localhost:5173. `pnpm desktop` runs the desktop app; add `--features sqlite` for SQLite.
 - `cargo run -- greet Ada` runs the CLI.
-- `pnpm e2e` needs a browser once: `pnpm --filter web exec playwright install chromium`.
-- `pnpm e2e:desktop` works on Linux with `webkit2gtk-driver` installed and skips itself elsewhere. Without a display, use `xvfb-run -a pnpm e2e:desktop`.
+- `pnpm e2e` needs a browser once: `pnpm --filter web exec playwright install --no-shell chromium`.
+- `pnpm e2e:desktop` works on Linux with `webkitgtk-webdriver` installed (`webkit2gtk-driver` before Ubuntu 26.04) and skips itself elsewhere. Without a display, use `xvfb-run -a pnpm e2e:desktop`.
 
 ## Seeing the frontend
 

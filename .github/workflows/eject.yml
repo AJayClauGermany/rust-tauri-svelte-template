@@ -34,5 +34,5 @@ jobs:
       - run: vp run check
       - run: vp run test
       - run: vp run build
-      - run: vp exec --filter web playwright install --with-deps chromium
+      - run: vp exec --filter web playwright install --with-deps --no-shell chromium
       - run: vp run e2e
