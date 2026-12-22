@@ -104,7 +104,10 @@ function startFrontend() {
   });
 }
 
-/** Starts the frontend and WebDriver, with app data in a temporary directory. */
+/**
+ * Starts the frontend and WebDriver, with app data in a temporary directory. The `e2e` script builds
+ * all Rust code first, because the frontend would otherwise compile it before it starts to respond.
+ */
 export async function setUp() {
   const data = await mkdtemp(path.join(tmpdir(), "app-e2e-"));
   const port = await findFreePort();
