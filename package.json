@@ -6,7 +6,7 @@
     "prepare": "vp config --no-agent",
     "dev": "vp run --filter web dev",
     "desktop": "vp run --filter desktop dev",
-    "bindings": "vp run --filter desktop bindings",
+    "bindings": "cargo wasm && vp run --filter desktop bindings",
     "fix": "vp check --fix && vp run --filter desktop fix",
     "check": "vp check && vp run --filter web --filter desktop check",
     "test": "vp run --filter web --filter desktop test",

@@ -1,28 +1,28 @@
 # Working in this repository
 
-Rust core, Tauri desktop shell and Svelte frontend, kept separable: the Rust crates and `web/` must each keep working when everything else is deleted. The frontend runs unchanged as a desktop app and as an installable web app.
+Rust core, Tauri desktop shell and Svelte frontend. The frontend runs unchanged as a desktop app and as an installable web app. Both use the same Rust core: through Tauri on the desktop, and as WebAssembly in the browser. `scripts/eject.sh` can still reduce the template to Rust or to web.
 
 ## Where code goes
 
-| Path             | Contains                                                                           | Must not                                         |
-| ---------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `crates/core`    | All application logic, with tests                                                  | Depend on Tauri, the CLI or the frontend         |
-| `crates/cli`     | Argument parsing and output. Quickest way to run core logic                        | Contain logic                                    |
-| `crates/storage` | Key-value storage: a JSON file, or SQLite with the `sqlite` feature                | Depend on Tauri                                  |
-| `crates/desktop` | Tauri setup and one-line commands                                                  | Contain logic                                    |
-| `web`            | SvelteKit single-page app, using Effect and Tailwind                               | Import `@tauri-apps/*` outside `platform/`       |
-| `contracts`      | Example inputs and outputs that Rust and TypeScript implementations must both pass | Be changed without changing both implementations |
+| Path             | Contains                                                                            | Must not                                                            |
+| ---------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `crates/core`    | All application logic, with tests                                                   | Depend on Tauri, the CLI or the frontend, or use what browsers lack |
+| `crates/cli`     | Argument parsing and output. Quickest way to run core logic                         | Contain logic                                                       |
+| `crates/storage` | Key-value storage: a JSON file, or SQLite with the `sqlite` feature                 | Depend on Tauri                                                     |
+| `crates/desktop` | Tauri setup and one-line commands                                                   | Contain logic                                                       |
+| `crates/wasm`    | `app-core` for the browser: one-line functions, and the program behind `cargo wasm` | Contain logic                                                       |
+| `web`            | SvelteKit single-page app, using Effect and Tailwind                                | Import `@tauri-apps/*` outside `platform/`                          |
 
 ## The platform
 
 `web/src/lib/platform/` is the only code that knows where the app runs. `platform.ts` lists what the app may use:
 
-| Service         | Web (`platform/web`) | Desktop (`platform/tauri`)         |
-| --------------- | -------------------- | ---------------------------------- |
-| `Backend`       | TypeScript           | Rust commands from `app-core`      |
-| `KeyValueStore` | `localStorage`       | `app-storage`                      |
-| `HttpClient`    | `fetch`              | `fetch` through Rust, without CORS |
-| `Notifications` | Notification API     | System notifications               |
+| Service         | Web (`platform/web`)      | Desktop (`platform/tauri`)         |
+| --------------- | ------------------------- | ---------------------------------- |
+| `Backend`       | `app-core` as WebAssembly | `app-core` through Tauri commands  |
+| `KeyValueStore` | `localStorage`            | `app-storage`                      |
+| `HttpClient`    | `fetch`                   | `fetch` through Rust, without CORS |
+| `Notifications` | Notification API          | System notifications               |
 
 Everything else, including components, uses these services. Never call `fetch`, `localStorage` or `Notification` directly, and never check for Tauri.
 
@@ -30,24 +30,38 @@ Everything else, including components, uses these services. Never call `fetch`, 
 
 ## Adding a backend feature
 
-1. Write the logic and its tests in `crates/core`. Error enums derive `thiserror::Error` and use `#[serde(tag = "_tag")]`, which makes them Effect errors in TypeScript. Types that reach the frontend also derive `specta::Type` behind the `specta` feature, like `Greeting`.
-2. Add a command in `crates/desktop/src/commands.rs` and register it in `ipc()` in `lib.rs`.
-3. Run `pnpm bindings` to regenerate `bindings.ts`. Never edit that file.
-4. Add the method to `platform/backend.ts`, then to `backend.ts` in `platform/tauri` and `platform/web`. Type checking fails if it disagrees with the Rust types.
-5. Put example cases in `contracts/`, and run them from the core tests and `contract.ts`, like `greet.json`.
+1. Write the logic and its tests in `crates/core`. Types that reach the frontend copy the derives of `Greeting`. Error enums also derive `thiserror::Error` and use `#[serde(tag = "_tag")]`, which makes them Effect errors in TypeScript.
+2. Expose it twice, in one line each: as a command in `crates/desktop/src/commands.rs`, registered in `ipc()` in `lib.rs`, and as a function in `crates/wasm/src/lib.rs`.
+3. Run `pnpm bindings` to regenerate the TypeScript types. Never edit them.
+4. Add the method to `platform/backend.ts`, then to `backend.ts` in `platform/tauri` and `platform/web`. Type checking fails if either disagrees with Rust.
+5. Add a check to `contract.ts` if the feature uses a new kind of input or output.
+
+## What browsers cannot do
+
+`crates/core` has no files, processes, sockets, threads or system clock. Three checks enforce this:
+
+- `cargo lint` rejects those parts of the standard library, listed in `crates/core/clippy.toml`. A plain build does not: they compile for browsers and fail when called.
+- `cargo wasm` fails for crates that do not support browsers. A crate that compiles but fails when called is not caught, so call new ones from `contract.ts`.
+- TypeScript fails if a platform lacks something the frontend uses.
+
+For something only the desktop can do, write a crate like `crates/storage`, expose it as a command, and add a service to `platform.ts`. The web needs its own version, such as `localStorage`, or a typed error that the frontend has to handle.
+
+## Choosing crates
+
+Prefer the recommendations of [blessed.rs](https://blessed.rs/crates). These were called successfully in WebAssembly and suit `crates/core`: `argon2`, `futures`, `indexmap`, `itertools`, `jiff`, `rand`, `regex`, `rust_decimal`, `sha2`, `uuid` and, for measuring time, `web-time`. Some need a feature for browsers. Enable it in `crates/wasm`, not in the core: `js` for `jiff` and `uuid`, `wasm_js` for the version of `getrandom` that `rand` uses.
 
 ## Commands
 
 You only need the tools for the part you work on.
 
-| Working on | Needs           | Check                                           | Test                                                      |
-| ---------- | --------------- | ----------------------------------------------- | --------------------------------------------------------- |
-| Frontend   | Node.js         | `pnpm exec vp check && pnpm --filter web check` | `pnpm --filter web test` and `pnpm e2e`                   |
-| Rust       | Rust            | `cargo fmt --check && cargo lint`               | `cargo nextest run --all-features` and `cargo test --doc` |
-| Desktop    | Both, and Tauri | `pnpm check`                                    | `pnpm test` and `pnpm e2e:desktop`                        |
+| Working on | Needs                       | Check                                                | Test                                                      |
+| ---------- | --------------------------- | ---------------------------------------------------- | --------------------------------------------------------- |
+| Frontend   | Node.js and Rust, not Tauri | `pnpm exec vp check && pnpm --filter web check`      | `pnpm --filter web test` and `pnpm e2e`                   |
+| Rust       | Rust                        | `cargo fmt --check && cargo lint && cargo lint-wasm` | `cargo nextest run --all-features` and `cargo test --doc` |
+| Desktop    | Both, and Tauri             | `pnpm check`                                         | `pnpm test` and `pnpm e2e:desktop`                        |
 
 - `pnpm check` and `pnpm test` cover all three. `pnpm fix` formats and auto-fixes. Run them before calling a change done.
-- `pnpm dev` serves the frontend at http://localhost:5173. `pnpm desktop` runs the desktop app; add `--features sqlite` for SQLite.
+- `pnpm dev` serves the frontend at http://localhost:5173 and rebuilds the Rust core when it changes. Tests and builds also build it first. `pnpm desktop` runs the desktop app; add `--features sqlite` for SQLite.
 - `cargo run -- greet Ada` runs the CLI.
 - `pnpm e2e` needs a browser once: `pnpm --filter web exec playwright install --no-shell chromium`.
 - `pnpm e2e:desktop` works on Linux with `webkitgtk-webdriver` installed (`webkit2gtk-driver` before Ubuntu 26.04) and skips itself elsewhere. Without a display, use `xvfb-run -a pnpm e2e:desktop`.

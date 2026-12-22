@@ -26,6 +26,11 @@ if [[ "$target" == rust ]]; then
   rm -f ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./vite.config.ts ./.node-version
   rm -rf ./.github/drafts
   rm -f ./.github/workflows/web.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
+  # Nothing runs in a browser any more.
+  rm -f ./crates/core/clippy.toml
+  sed -i.bak '/wasm/d; /browser/d; /WebAssembly/d' .cargo/config.toml rust-toolchain.toml
+  sed -i.bak '/^# For the browser/,$d' Cargo.toml
+  rm -f ./.cargo/config.toml.bak ./rust-toolchain.toml.bak ./Cargo.toml.bak
   cargo update --workspace # drops the removed crates from Cargo.lock
 else
   rm -rf ./crates ./.cargo ./.config ./target
