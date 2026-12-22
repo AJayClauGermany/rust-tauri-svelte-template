@@ -22,6 +22,15 @@ cargo-nextest = "0.9.154"
 "apt:libwebkit2gtk-4.1-dev" = "latest"
 "apt:libxdo-dev" = "latest"
 
+[bootstrap.hooks.pre-packages]
+# mise installs from outdated lists, which fails once a listed version is gone from the server.
+description = "Refresh apt's package lists, if something is missing"
+run = """
+if command -v apt-get >/dev/null && ! mise bootstrap packages status --missing >/dev/null 2>&1; then
+  if [ "$(id -u)" = 0 ]; then apt-get update; else sudo apt-get update; fi
+fi
+"""
+
 # Runs last, once the tools are installed.
 [tasks.bootstrap]
 description = "Install the frontend's packages, and the browser for its tests"

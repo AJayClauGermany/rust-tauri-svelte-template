@@ -20,7 +20,7 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 
 rm -f ./maskfile.md ./.github/workflows/setup.yml
-sed -i.bak '/maskfile/d; /^mask = /d; /^# What Tauri needs/,/^$/d' mise.toml
+sed -i.bak '/maskfile/d; /^mask = /d; /^# What Tauri needs/,/^$/d; /^\[bootstrap/,/^$/d' mise.toml
 
 if [[ "$target" == rust ]]; then
   # Only the frontend needs more than tools.
