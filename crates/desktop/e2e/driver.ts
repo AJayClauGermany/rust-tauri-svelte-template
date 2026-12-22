@@ -46,12 +46,18 @@ const isUp = async (url: string) => {
 };
 
 let driverUrl = "";
+// Includes what the app logs.
+let driverOutput = "";
 
 async function webdriver(method: string, route: string, body?: object): Promise<unknown> {
   const response = await fetch(`${driverUrl}${route}`, {
     method,
     signal: AbortSignal.timeout(20_000),
     ...(body && { body: JSON.stringify(body) }),
+  }).catch((error: unknown) => {
+    throw new Error(`WebDriver did not answer ${method} ${route}:\n${driverOutput}`, {
+      cause: error,
+    });
   });
   const { value } = (await response.json()) as { value: unknown };
   if (!response.ok) {
@@ -88,28 +94,44 @@ async function serve(child: ChildProcess, url: string) {
   stopped.catch(() => undefined);
 }
 
+function startFrontend() {
+  // Started directly instead of through a package manager, so that killing it works.
+  const vp = path.join(root, "web/node_modules/vite-plus/bin/vp");
+  return spawn(process.execPath, [vp, "dev"], {
+    cwd: path.join(root, "web"),
+    // Not the test runner's own environment, which would change how the app is built.
+    env: { ...process.env, NODE_ENV: "development", VITEST: undefined },
+  });
+}
+
 /** Starts the frontend and WebDriver, with app data in a temporary directory. */
 export async function setUp() {
   const data = await mkdtemp(path.join(tmpdir(), "app-e2e-"));
   const port = await findFreePort();
   driverUrl = `http://localhost:${port}`;
 
-  // The app inherits this environment. Without the variable, Tauri ignores WebDriver.
   const driver = spawn(DRIVER, [`--port=${port}`], {
-    env: { ...process.env, TAURI_WEBVIEW_AUTOMATION: "true", XDG_DATA_HOME: data },
+    // The app inherits this environment.
+    env: {
+      ...process.env,
+      // Keeps the tests away from the real desktop. Without a graphical session, as in CI, the app
+      // would also wait half a minute for desktop services that never answer.
+      DBUS_SESSION_BUS_ADDRESS: "disabled:",
+      // Tauri ignores WebDriver without this.
+      TAURI_WEBVIEW_AUTOMATION: "true",
+      XDG_DATA_HOME: data,
+    },
+  });
+  driverOutput = "";
+  driver.stderr.on("data", (chunk: Buffer) => {
+    driverOutput += chunk.toString();
   });
   const children = [driver];
   const servers = [serve(driver, `${driverUrl}/status`)];
 
   // `pnpm dev` may already be running.
   if (!(await isUp(APP_URL).catch(() => false))) {
-    // Started directly instead of through a package manager, so that killing it works.
-    const vp = path.join(root, "web/node_modules/vite-plus/bin/vp");
-    const frontend = spawn(process.execPath, [vp, "dev"], {
-      cwd: path.join(root, "web"),
-      // Not the test runner's own environment, which would change how the app is built.
-      env: { ...process.env, NODE_ENV: "development", VITEST: undefined },
-    });
+    const frontend = startFrontend();
     children.push(frontend);
     servers.push(serve(frontend, APP_URL));
   }
