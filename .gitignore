@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+target/
+.svelte-kit/
+/web/build/
+/crates/desktop/gen/
+.vite-hooks/_/
+.vitest/
+coverage/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/

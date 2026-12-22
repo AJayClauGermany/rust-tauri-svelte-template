@@ -1,0 +1,7 @@
+# `tauri icon` also writes sizes for platforms we do not ship to.
+/icons/*
+!/icons/32x32.png
+!/icons/128x128.png
+!/icons/128x128@2x.png
+!/icons/icon.icns
+!/icons/icon.ico

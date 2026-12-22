@@ -1,0 +1,36 @@
+name: Eject
+
+# Proves that the Rust and web halves still work without each other.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      - run: scripts/eject.sh rust
+      - run: cargo lint
+      - run: cargo nextest run --workspace --profile ci
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .node-version
+          cache: true
+      - run: scripts/eject.sh web
+      - run: vp run check
+      - run: vp run test
+      - run: vp run build

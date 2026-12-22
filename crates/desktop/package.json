@@ -1,0 +1,16 @@
+{
+  "name": "desktop",
+  "private": true,
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "bindings": "UPDATE_BINDINGS=1 cargo nextest run -p app-desktop --test bindings",
+    "icons": "tauri icon icon.svg",
+    "fix": "cargo fmt --all",
+    "check": "cargo fmt --all --check && cargo lint",
+    "test": "cargo nextest run --workspace && cargo test --workspace --doc"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}
