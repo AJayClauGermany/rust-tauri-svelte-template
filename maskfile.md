@@ -1,0 +1,252 @@
+# Commands
+
+One command for each task, whether it needs pnpm, Cargo or both. [Mask](https://github.com/jacobdeichert/mask) reads this file: a heading is a command, and the code below it is what runs. Run `mask --help` for a list, from the root of the repository.
+
+Some commands take a part, such as `mask check web`. Without one, they cover everything, except that `mask dev` uses the browser.
+
+These commands only call others. Anything longer than a few lines belongs in `scripts/`, and anything the frontend or Rust needs on its own in `package.json` or `.cargo/config.toml`, because `mask eject` removes this file.
+
+## setup
+
+> Install or update the tools, system libraries and packages
+
+What it installs is listed in `mise.toml`. Safe to repeat, for example after pulling changes.
+
+```bash
+mise bootstrap
+```
+
+## dev
+
+> Run the app in a browser, at http://localhost:5173
+
+```bash
+pnpm dev
+```
+
+### dev desktop
+
+> Run the desktop app
+
+**OPTIONS**
+
+- sqlite
+  - flags: --sqlite
+  - desc: Store data in SQLite instead of a JSON file
+
+```bash
+if [[ "${sqlite:-}" == true ]]; then
+  pnpm desktop --features sqlite
+else
+  pnpm desktop
+fi
+```
+
+## cli (arguments)
+
+> Run the command-line interface, such as: mask cli "greet Ada"
+
+Mask accepts no lists, so quote everything together.
+
+```bash
+eval "cargo run --quiet -- $arguments"
+```
+
+## tui
+
+> Run the terminal interface
+
+```bash
+cargo tui
+```
+
+## fix
+
+> Format everything and fix what can be fixed automatically
+
+```bash
+pnpm fix
+```
+
+## check
+
+> Check formatting, lints, types, architecture and dependencies
+
+```bash
+pnpm check
+```
+
+### check web
+
+> Check the frontend. Does not need Tauri
+
+```bash
+pnpm exec vp check && pnpm structure && pnpm --filter web check
+```
+
+### check rust
+
+> Check the Rust code that does not need Tauri
+
+```bash
+cargo fmt --check && cargo lint && cargo lint-wasm && cargo shear && cargo deny check
+```
+
+## test
+
+> Run all tests except the end-to-end tests
+
+```bash
+pnpm test
+```
+
+### test web
+
+> Test the frontend
+
+```bash
+pnpm --filter web test
+```
+
+### test rust
+
+> Test the Rust code that does not need Tauri
+
+```bash
+cargo nextest run --all-features && cargo test --doc
+```
+
+## e2e
+
+> Run the end-to-end tests, in a browser and in the desktop app
+
+```bash
+mask e2e web && mask e2e desktop
+```
+
+### e2e web
+
+> Run the end-to-end tests in a browser
+
+```bash
+pnpm e2e
+```
+
+### e2e desktop
+
+> Run the end-to-end tests in the desktop app. Linux only, skipped elsewhere
+
+Needs `webkitgtk-webdriver`, called `webkit2gtk-driver` before Ubuntu 26.04. Without a display, it also needs `xvfb`.
+
+```bash
+if [[ "$(uname)" == Linux && -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
+  xvfb-run -a pnpm e2e:desktop
+else
+  pnpm e2e:desktop
+fi
+```
+
+## build
+
+> Build the web app and the desktop app for release
+
+```bash
+pnpm build
+```
+
+### build web
+
+> Build the web app, into web/build
+
+```bash
+pnpm --filter web build
+```
+
+### build desktop
+
+> Build the desktop app and its installers, into target/release/bundle
+
+```bash
+pnpm --filter desktop build
+```
+
+### build cli
+
+> Build the command-line interface, into target/release
+
+```bash
+cargo build --release --package app-cli
+```
+
+## look [page] [button]
+
+> Save screenshots of a page to web/.screenshots, after clicking a button
+
+```bash
+pnpm look "${page:-/}" ${button:+"$button"}
+```
+
+## bindings
+
+> Regenerate the TypeScript types after changing Rust types or commands
+
+```bash
+pnpm bindings
+```
+
+## sql
+
+> Check the SQL after changing a query or a migration, and save the result
+
+The first run compiles sqlx-cli.
+
+**OPTIONS**
+
+- check
+  - flags: --check
+  - desc: Fail if the saved result is out of date, instead of updating it
+
+```bash
+mise exec "cargo:sqlx-cli[default-features=false,features=sqlite]@0.9.1" -- \
+  scripts/sql.sh ${check:+--check}
+```
+
+## mutants
+
+> Find mistakes in the core that no test would catch
+
+The first run compiles cargo-mutants.
+
+```bash
+mise exec cargo:cargo-mutants@27.1.0 -- cargo mutants --package app-core
+```
+
+## icons
+
+> Regenerate the desktop app's icons from crates/desktop/icon.svg
+
+```bash
+pnpm --filter desktop icons
+```
+
+## eject
+
+> Reduce the template to one half
+
+Needs a clean working tree, so `git restore .` undoes it. One half needs no common commands, so this also removes `maskfile.md`: use Cargo or pnpm directly.
+
+### eject rust
+
+> Keep only the Rust crates that do not need Tauri
+
+```bash
+scripts/eject.sh rust
+```
+
+### eject web
+
+> Keep only the frontend
+
+```bash
+scripts/eject.sh web
+```
