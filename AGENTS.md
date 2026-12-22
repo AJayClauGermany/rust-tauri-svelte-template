@@ -24,17 +24,66 @@ Rust core, Tauri desktop shell and Svelte frontend. The frontend runs unchanged 
 | `HttpClient`    | `fetch`                   | `fetch` through Rust, without CORS |
 | `Notifications` | Notification API          | System notifications               |
 
-Everything else, including components, uses these services. Never call `fetch`, `localStorage` or `Notification` directly, and never check for Tauri.
+Everything else, including components, uses these services. Never check for Tauri.
 
 `contract.ts` describes how every platform must behave. The same checks run in a browser (`pnpm e2e`) and in the real desktop app (`pnpm e2e:desktop`). To add a capability, add it to `platform.ts`, implement it twice (type errors show where) and add a check to the contract.
 
 ## Adding a backend feature
 
-1. Write the logic and its tests in `crates/core`. Types that reach the frontend copy the derives of `Greeting`. Error enums also derive `thiserror::Error` and use `#[serde(tag = "_tag")]`, which makes them Effect errors in TypeScript.
+1. Write the logic in `crates/core`. Make invalid values impossible to create, like `Name` in `greeting.rs`, so that only parsing can fail. Types that reach the frontend copy the derives of `Greeting`. Error enums also derive `thiserror::Error` and use `#[serde(tag = "_tag")]`, which makes them Effect errors in TypeScript.
 2. Expose it twice, in one line each: as a command in `crates/desktop/src/commands.rs`, registered in `ipc()` in `lib.rs`, and as a function in `crates/wasm/src/lib.rs`.
 3. Run `pnpm bindings` to regenerate the TypeScript types. Never edit them.
 4. Add the method to `platform/backend.ts`, then to `backend.ts` in `platform/tauri` and `platform/web`. Type checking fails if either disagrees with Rust.
 5. Add a check to `contract.ts` if the feature uses a new kind of input or output.
+
+## Prove it, or else test it
+
+When something can go wrong, use the first of these that works:
+
+1. **Types.** Make the mistake impossible to write. Parse input once into a type that is always valid, like `Name`. Use enums instead of flags that can contradict each other. A new enum variant does not compile until every `match` handles it.
+2. **Generated or checked code.** TypeScript types come from Rust, and `sqlx::query!` checks SQL against the migrations.
+3. **A rule.** To forbid something, extend a tool below instead of writing it down here.
+4. **A unit test**, for edge cases in logic that types cannot express.
+5. **An integration or end-to-end test, only for a bug that happened.** Reproduce the bug first and see the test fail. Say in a comment what went wrong. Do not add one for a new feature: the contract already covers the way to Rust.
+
+Tests describe behaviour through the public interface, so that rewriting the inside does not break them. Never assert which functions were called. Delete a test once a type or rule makes its failure impossible.
+
+| Rule                                                                 | Enforced by                 | Where to change it              |
+| -------------------------------------------------------------------- | --------------------------- | ------------------------------- |
+| Which part of the frontend may import which                          | Fallow                      | `.fallowrc.jsonc`               |
+| No unused files, exports or packages, copies, or overly complex code | Fallow                      | `.fallowrc.jsonc`               |
+| No tests that hardly check anything                                  | Fallow (`low-signal-tests`) | `.fallowrc.jsonc`               |
+| No `fetch`, `localStorage` or `@tauri-apps/*` outside the platform   | Linter                      | `vite.config.ts`                |
+| Which crate may depend on Tauri or storage                           | cargo-deny                  | `deny.toml`                     |
+| No unused crates                                                     | cargo-shear                 | `Cargo.toml` of the crate       |
+| No unchecked SQL, and no files or threads in the core                | Clippy                      | `clippy.toml`, also in the core |
+
+`pnpm check` runs all of them. `pnpm exec fallow guard <file>` shows which boundaries apply to a file before you edit it.
+
+To see whether tests would notice a mistake, `cargo mutants -p app-core` makes small mistakes on purpose and lists the ones that no test caught. Run it after larger changes to the core, not every time.
+
+## Changing SQL
+
+Use `sqlx::query!` and its relatives. After changing a query or a migration, run `scripts/sql.sh` (needs `sqlx-cli`) and commit `crates/storage/.sqlx`. Until then, a changed query does not compile.
+
+## Finding what is slow
+
+Measure before optimising, and never assert durations in tests. These run by themselves during development:
+
+- The browser's console, and `pnpm look`, warn about clicks and key presses that take over 200 ms, and say where the time went.
+- With the `sqlite` feature, the desktop app logs SQL that takes over a second.
+
+To look closer:
+
+| Question                         | How                                                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| How long does each command take? | `RUST_LOG=tauri::ipc=trace pnpm desktop`                                                                                       |
+| How long does a function take?   | Add `#[tracing::instrument]` and set `RUST_LOG=debug`. In browsers, it appears under Timings in the Performance panel.         |
+| What is slow in the frontend?    | Record it in the browser's Performance panel, during `pnpm dev`                                                                |
+| What is slow in the CLI?         | `cargo build --profile profiling`, then `samply record target/profiling/app greet Ada`                                         |
+| What is slow in the desktop app? | `pnpm --filter desktop exec tauri build --no-bundle -- --profile profiling`, then `samply record target/profiling/app-desktop` |
+
+[samply](https://github.com/mstange/samply) opens the result in the Firefox Profiler.
 
 ## What browsers cannot do
 
@@ -54,11 +103,11 @@ Prefer the recommendations of [blessed.rs](https://blessed.rs/crates). These wer
 
 You only need the tools for the part you work on.
 
-| Working on | Needs                       | Check                                                | Test                                                      |
-| ---------- | --------------------------- | ---------------------------------------------------- | --------------------------------------------------------- |
-| Frontend   | Node.js and Rust, not Tauri | `pnpm exec vp check && pnpm --filter web check`      | `pnpm --filter web test` and `pnpm e2e`                   |
-| Rust       | Rust                        | `cargo fmt --check && cargo lint && cargo lint-wasm` | `cargo nextest run --all-features` and `cargo test --doc` |
-| Desktop    | Both, and Tauri             | `pnpm check`                                         | `pnpm test` and `pnpm e2e:desktop`                        |
+| Working on | Needs                       | Check                                                                                   | Test                                                      |
+| ---------- | --------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Frontend   | Node.js and Rust, not Tauri | `pnpm exec vp check && pnpm structure && pnpm --filter web check`                       | `pnpm --filter web test` and `pnpm e2e`                   |
+| Rust       | Rust                        | `cargo fmt --check && cargo lint && cargo lint-wasm && cargo shear && cargo deny check` | `cargo nextest run --all-features` and `cargo test --doc` |
+| Desktop    | Both, and Tauri             | `pnpm check`                                                                            | `pnpm test` and `pnpm e2e:desktop`                        |
 
 - `pnpm check` and `pnpm test` cover all three. `pnpm fix` formats and auto-fixes. Run them before calling a change done.
 - `pnpm dev` serves the frontend at http://localhost:5173 and rebuilds the Rust core when it changes. Tests and builds also build it first. `pnpm desktop` runs the desktop app; add `--features sqlite` for SQLite.

@@ -8,9 +8,9 @@
     "bindings": "UPDATE_BINDINGS=1 cargo nextest run -p app-desktop --test bindings",
     "icons": "tauri icon icon.svg",
     "fix": "cargo fmt --all",
-    "check": "cargo fmt --all --check && cargo lint-all && cargo lint-wasm && tsc --noEmit",
+    "check": "cargo fmt --all --check && cargo lint-all && cargo lint-wasm && cargo shear && cargo deny check && tsc --noEmit",
     "test": "cargo nextest run --workspace --all-features && cargo test --workspace --doc",
-    "e2e": "cargo build -p app-desktop && vp test"
+    "e2e": "cargo build -p app-desktop && cargo wasm && vp test"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",

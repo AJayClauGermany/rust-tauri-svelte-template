@@ -23,17 +23,19 @@ if [[ "$target" == rust ]]; then
     git config --unset core.hooksPath
   fi
   rm -rf ./web ./crates/desktop ./crates/wasm ./node_modules ./.vite-hooks
-  rm -f ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./vite.config.ts ./.node-version
+  rm -f ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./vite.config.ts ./.node-version ./.fallowrc.jsonc
   rm -rf ./.github/drafts
   rm -f ./.github/workflows/web.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
   # Nothing runs in a browser any more.
   rm -f ./crates/core/clippy.toml
   sed -i.bak '/wasm/d; /browser/d; /WebAssembly/d' .cargo/config.toml rust-toolchain.toml
   sed -i.bak '/^# For the browser/,$d' Cargo.toml
-  rm -f ./.cargo/config.toml.bak ./rust-toolchain.toml.bak ./Cargo.toml.bak
+  # Neither does Tauri exist to be kept out of the other crates.
+  sed -i.bak '/^# Which crates may depend/,/^\]$/d' deny.toml
+  rm -f ./.cargo/config.toml.bak ./rust-toolchain.toml.bak ./Cargo.toml.bak ./deny.toml.bak
   cargo update --workspace # drops the removed crates from Cargo.lock
 else
-  rm -rf ./crates ./.cargo ./.config ./target
+  rm -rf ./crates ./.cargo ./.config ./target ./scripts/sql.sh
   rm -f ./Cargo.toml ./Cargo.lock ./clippy.toml ./deny.toml ./rust-toolchain.toml ./rustfmt.toml
   rm -rf ./.github/drafts
   rm -f ./.github/workflows/rust.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
@@ -42,11 +44,13 @@ else
   sed -i.bak '/[wW]asm/d' web/vite.config.ts
   sed -i.bak 's|, "src/lib/platform/web/wasm/\*.js"||' web/tsconfig.json
   rm -f ./web/vite.config.ts.bak ./web/tsconfig.json.bak
+  sed -i.bak 's/"tauri", "web"/"web"/; /tauri/d; /Generated for every command/d' .fallowrc.jsonc
+  rm -f ./.fallowrc.jsonc.bak
   # Without Rust, the example backend is TypeScript.
   cat >web/src/lib/platform/backend.ts <<'TS'
 import { Context, type Effect } from "effect";
 
-export interface Greeting {
+interface Greeting {
   readonly message: string;
 }
 
@@ -83,7 +87,10 @@ export const WebBackend = Layer.succeed(Backend, {
 });
 TS
   cat >web/src/lib/platform/index.ts <<'TS'
-export { WebPlatform as PlatformLive } from "./web/index.ts";
+import type { PlatformLayer } from "./platform.ts";
+import { WebPlatform } from "./web/index.ts";
+
+export const PlatformLive: PlatformLayer = WebPlatform;
 TS
   pnpm pkg delete scripts.desktop scripts.bindings 'scripts["e2e:desktop"]'
   pnpm --filter web remove @tauri-apps/api @tauri-apps/plugin-http @tauri-apps/plugin-notification

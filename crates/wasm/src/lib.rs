@@ -21,7 +21,7 @@ outcomes! {
 /// See `app_core::greet`.
 #[wasm_bindgen]
 pub fn greet(name: &str) -> Result<Ts<GreetOutcome>, JsError> {
-    Ok(GreetOutcome::from(app_core::greet(name)).into_ts()?)
+    Ok(GreetOutcome::from(name.parse().map(|name| app_core::greet(&name))).into_ts()?)
 }
 
 /// Runs once, when the module loads. Panics and logs go to the browser's console.

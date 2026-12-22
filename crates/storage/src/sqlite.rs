@@ -9,6 +9,9 @@ use tokio::fs;
 use crate::{Store, StoreError};
 
 /// Stores everything in a SQLite database. Add tables in `migrations/`.
+///
+/// `query!` and its relatives check the SQL against those tables while compiling. After changing
+/// either, run `scripts/sql.sh`.
 #[derive(Debug, Clone)]
 pub struct SqliteStore {
     pool: SqlitePool,
@@ -37,42 +40,40 @@ impl SqliteStore {
 
 impl Store for SqliteStore {
     async fn get(&self, key: &str) -> Result<Option<String>, StoreError> {
-        let value = sqlx::query_scalar("SELECT value FROM entries WHERE key = ?")
-            .bind(key)
+        let value = sqlx::query_scalar!("SELECT value FROM entries WHERE key = ?", key)
             .fetch_optional(&self.pool)
             .await?;
         Ok(value)
     }
 
     async fn set(&self, key: &str, value: &str) -> Result<(), StoreError> {
-        sqlx::query(
+        sqlx::query!(
             "INSERT INTO entries (key, value) VALUES (?, ?)
              ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            key,
+            value,
         )
-        .bind(key)
-        .bind(value)
         .execute(&self.pool)
         .await?;
         Ok(())
     }
 
     async fn remove(&self, key: &str) -> Result<(), StoreError> {
-        sqlx::query("DELETE FROM entries WHERE key = ?")
-            .bind(key)
+        sqlx::query!("DELETE FROM entries WHERE key = ?", key)
             .execute(&self.pool)
             .await?;
         Ok(())
     }
 
     async fn clear(&self) -> Result<(), StoreError> {
-        sqlx::query("DELETE FROM entries")
+        sqlx::query!("DELETE FROM entries")
             .execute(&self.pool)
             .await?;
         Ok(())
     }
 
     async fn keys(&self) -> Result<Vec<String>, StoreError> {
-        let keys = sqlx::query_scalar("SELECT key FROM entries ORDER BY key")
+        let keys = sqlx::query_scalar!("SELECT key FROM entries ORDER BY key")
             .fetch_all(&self.pool)
             .await?;
         Ok(keys)

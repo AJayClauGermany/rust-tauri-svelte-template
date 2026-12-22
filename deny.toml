@@ -11,6 +11,20 @@ unmaintained = "workspace"
 multiple-versions = "allow"
 wildcards = "deny"
 allow-wildcard-paths = true
+# Which crates may depend on these directly. See the table in AGENTS.md.
+deny = [
+  { crate = "tauri", reason = "only the desktop app may use Tauri; if this is a new plugin, add it here", wrappers = [
+    "app-desktop",
+    "tauri-plugin-fs",
+    "tauri-plugin-http",
+    "tauri-plugin-notification",
+    "tauri-specta",
+    "tauri-specta-pin",
+  ] },
+  { crate = "app-storage", reason = "the core and the browser have no files; the CLI may be added here", wrappers = [
+    "app-desktop",
+  ] },
+]
 
 [licenses]
 allow = [

@@ -10,7 +10,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const root = path.join(import.meta.dirname, "../../..");
 const DRIVER = "/usr/bin/WebKitWebDriver";
-export const APP_URL = "http://localhost:5173";
+const APP_URL = "http://localhost:5173";
 
 /** Why the desktop app cannot be driven here, if so. */
 export const unavailable = (() => {
@@ -104,7 +104,10 @@ function startFrontend() {
   });
 }
 
-/** Starts the frontend and WebDriver, with app data in a temporary directory. */
+/**
+ * Starts the frontend and WebDriver, with app data in a temporary directory. The `e2e` script builds
+ * all Rust code first, because the frontend would otherwise compile it before it starts to respond.
+ */
 export async function setUp() {
   const data = await mkdtemp(path.join(tmpdir(), "app-e2e-"));
   const port = await findFreePort();
@@ -140,7 +143,8 @@ export async function setUp() {
     for (const child of children) {
       child.kill();
     }
-    await rm(data, { recursive: true, force: true });
+    // WebKit's helper processes may still be writing, which once failed CI with ENOTEMPTY.
+    await rm(data, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   };
   try {
     await Promise.all(servers);

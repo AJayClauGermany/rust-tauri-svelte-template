@@ -20,7 +20,7 @@ app-storage = { path = "../storage" }
 serde.workspace = true
 specta.workspace = true
 specta-typescript = "=0.0.16"
-tauri = { version = "2.13.1", features = [] }
+tauri = { version = "2.13.1", features = ["tracing"] }
 tauri-plugin-http = "2.10.0"
 tauri-plugin-notification = "2.8.1"
 tauri-specta = { version = "=2.0.0-rc.30", features = ["typescript"] }

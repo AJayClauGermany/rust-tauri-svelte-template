@@ -1,0 +1,45 @@
+// Finds unused code, copies, overly complex functions and imports that cross a boundary below.
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "ignorePatterns": ["web/src/lib/platform/web/wasm/**"],
+  "ignoreFindings": [
+    // Used by the shadcn-svelte components that you add, and so is `tailwind-variants`.
+    "web/src/lib/utils.ts",
+  ],
+  // Generated for every command, whether used or not.
+  "ignoreExports": [{ "file": "web/src/lib/platform/tauri/bindings.ts", "exports": ["*"] }],
+  "ignoreDependencies": ["tailwind-variants"],
+  "boundaries": {
+    // Files belong to the first zone that matches.
+    "zones": [
+      {
+        "name": "testing",
+        "patterns": ["web/src/**/*.test.ts", "web/src/lib/testing/**", "web/src/lib/mocks/**"],
+      },
+      { "name": "tauri", "patterns": ["web/src/lib/platform/tauri/**"] },
+      { "name": "web", "patterns": ["web/src/lib/platform/web/**"] },
+      { "name": "choice", "patterns": ["web/src/lib/platform/index.ts"] },
+      { "name": "platform", "patterns": ["web/src/lib/platform/**"] },
+      { "name": "routes", "patterns": ["web/src/routes/**", "web/src/hooks.client.ts"] },
+      { "name": "features", "patterns": ["web/src/lib/**"] },
+    ],
+    // Zones may import themselves and what is listed. `testing` has no rule, so it may import all.
+    "rules": [
+      { "from": "platform", "allow": [] },
+      { "from": "tauri", "allow": ["platform"] },
+      { "from": "web", "allow": ["platform"] },
+      { "from": "choice", "allow": ["platform", "tauri", "web"] },
+      { "from": "features", "allow": ["platform"] },
+      { "from": "routes", "allow": ["features", "platform", "choice", "testing"] },
+    ],
+  },
+  "health": {
+    // Off, because it asks for a test for every function with some branches.
+    "maxCrap": 0,
+  },
+  "rules": {
+    "low-signal-tests": "error",
+    "test-only-exports": "error",
+    "unused-dev-dependencies": "error",
+  },
+}

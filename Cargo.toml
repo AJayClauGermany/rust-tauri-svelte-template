@@ -77,12 +77,20 @@ str_to_string = "warn"
 tests_outside_test_module = "warn"
 undocumented_unsafe_blocks = "warn"
 unneeded_field_pattern = "warn"
+# A new enum variant must fail to compile wherever it is not handled yet:
+wildcard_enum_match_arm = "warn"
 
 [profile.release]
 codegen-units = 1
 lto = true
 panic = "abort"
 strip = true
+
+# For `samply`: as fast as a release, but with the names of functions and lines.
+[profile.profiling]
+inherits = "release"
+debug = true
+strip = "none"
 
 # For the browser, where download size matters more than speed.
 [profile.wasm]

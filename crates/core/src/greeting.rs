@@ -1,9 +1,34 @@
 //! Example feature: replace it with your own.
 
+use std::str::FromStr;
+
 use serde::{Deserialize, Serialize};
 
 /// Longest accepted name, in characters.
 pub const MAX_NAME_LENGTH: u32 = 50;
+
+/// A name that can be greeted: not blank, not too long and without surrounding whitespace.
+///
+/// Parsing is the only way to get one, so code that takes a `Name` has nothing left to check.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Name(String);
+
+impl FromStr for Name {
+    type Err = GreetError;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(GreetError::EmptyName);
+        }
+        if u32::try_from(name.chars().count()).map_or(true, |length| length > MAX_NAME_LENGTH) {
+            return Err(GreetError::NameTooLong {
+                max: MAX_NAME_LENGTH,
+            });
+        }
+        Ok(Self(name.to_owned()))
+    }
+}
 
 /// A greeting for one person.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,34 +58,22 @@ pub enum GreetError {
     },
 }
 
-/// Greets someone by name, ignoring surrounding whitespace.
-///
-/// # Errors
-///
-/// Returns an error if the name is blank or longer than [`MAX_NAME_LENGTH`].
+/// Greets someone by name.
 ///
 /// # Examples
 ///
 /// ```
-/// let greeting = app_core::greet("Ada")?;
+/// let greeting = app_core::greet(&"Ada".parse()?);
 /// assert_eq!(greeting.message, "Hello, Ada!");
 /// # Ok::<(), app_core::GreetError>(())
 /// ```
+#[must_use]
 #[tracing::instrument]
-pub fn greet(name: &str) -> Result<Greeting, GreetError> {
-    let name = name.trim();
-    if name.is_empty() {
-        return Err(GreetError::EmptyName);
-    }
-    if u32::try_from(name.chars().count()).map_or(true, |length| length > MAX_NAME_LENGTH) {
-        return Err(GreetError::NameTooLong {
-            max: MAX_NAME_LENGTH,
-        });
-    }
+pub fn greet(Name(name): &Name) -> Greeting {
     tracing::debug!("creating greeting");
-    Ok(Greeting {
+    Greeting {
         message: format!("Hello, {name}!"),
-    })
+    }
 }
 
 #[cfg(test)]
@@ -69,19 +82,19 @@ mod tests {
 
     #[test]
     fn ignores_surrounding_whitespace() {
-        assert_eq!(greet("  Ada ").unwrap().message, "Hello, Ada!");
+        assert_eq!("  Ada ".parse::<Name>(), "Ada".parse());
     }
 
     #[test]
     fn rejects_blank_names() {
-        assert_eq!(greet(" \t"), Err(GreetError::EmptyName));
+        assert_eq!(" \t".parse::<Name>(), Err(GreetError::EmptyName));
     }
 
     #[test]
     fn counts_characters_rather_than_bytes() {
-        assert!(greet(&"é".repeat(50)).is_ok());
+        assert!("é".repeat(50).parse::<Name>().is_ok());
         assert_eq!(
-            greet(&"é".repeat(51)),
+            "é".repeat(51).parse::<Name>(),
             Err(GreetError::NameTooLong { max: 50 })
         );
     }
