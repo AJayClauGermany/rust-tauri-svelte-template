@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the frontend may do. Narrow the URLs once you know which servers you call.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "notification:default",
+    { "identifier": "http:default", "allow": [{ "url": "https://*" }] }
+  ]
+}

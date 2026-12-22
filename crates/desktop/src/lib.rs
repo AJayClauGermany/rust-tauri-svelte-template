@@ -1,0 +1,65 @@
+//! Tauri shell around `app-core`: windows, IPC and nothing else.
+
+mod commands;
+mod storage;
+
+use std::path::{Path, PathBuf};
+
+use specta_typescript::Typescript;
+use tauri::Manager as _;
+use tauri_specta::{Builder, ErrorHandlingMode, collect_commands};
+use tracing_subscriber::EnvFilter;
+
+/// Every command the frontend can call. Register new ones here.
+fn ipc() -> Builder<tauri::Wry> {
+    Builder::new()
+        .error_handling(ErrorHandlingMode::Result)
+        .commands(collect_commands![
+            commands::greet,
+            storage::storage_get,
+            storage::storage_set,
+            storage::storage_remove,
+            storage::storage_clear,
+            storage::storage_keys,
+        ])
+}
+
+/// The generated TypeScript client, checked in at `web/src/lib/platform/tauri/bindings.ts`.
+#[must_use]
+pub fn bindings_path() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/src/lib/platform/tauri/bindings.ts")
+}
+
+/// Writes the TypeScript client for all commands to `path`.
+///
+/// # Errors
+///
+/// Returns an error if a command uses a type that has no TypeScript equivalent or if writing fails.
+pub fn export_bindings(path: &Path) -> Result<(), specta_typescript::Error> {
+    ipc().export(Typescript::default(), path)
+}
+
+/// Runs the app until its last window closes.
+///
+/// # Errors
+///
+/// Returns an error if Tauri fails to start.
+pub fn run() -> tauri::Result<()> {
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::from_default_env())
+        .init();
+
+    tauri::Builder::default()
+        .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_notification::init())
+        .setup(|app| {
+            // Lets a development build call servers on this machine, which a release may not.
+            #[cfg(debug_assertions)]
+            app.add_capability(include_str!("../capability-dev.json"))?;
+
+            app.manage(storage::open(app.handle())?);
+            Ok(())
+        })
+        .invoke_handler(ipc().invoke_handler())
+        .run(tauri::generate_context!())
+}

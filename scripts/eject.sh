@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Reduces this template to one half:
+#
+#   scripts/eject.sh rust   keep the crates that do not need Tauri
+#   scripts/eject.sh web    keep web/
+#
+# Needs a clean working tree, so `git restore .` undoes it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+target="${1:-}"
+if [[ "$target" != rust && "$target" != web ]]; then
+  echo "usage: scripts/eject.sh rust|web" >&2
+  exit 2
+fi
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "error: commit or stash your changes first" >&2
+  exit 1
+fi
+
+if [[ "$target" == rust ]]; then
+  if [[ "$(git config --get core.hooksPath)" == .vite-hooks/_ ]]; then
+    git config --unset core.hooksPath
+  fi
+  rm -rf ./web ./crates/desktop ./crates/wasm ./node_modules ./.vite-hooks
+  rm -f ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./vite.config.ts ./.node-version
+  rm -rf ./.github/drafts
+  rm -f ./.github/workflows/web.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
+  # Nothing runs in a browser any more.
+  rm -f ./crates/core/clippy.toml
+  sed -i.bak '/wasm/d; /browser/d; /WebAssembly/d' .cargo/config.toml rust-toolchain.toml
+  sed -i.bak '/^# For the browser/,$d' Cargo.toml
+  rm -f ./.cargo/config.toml.bak ./rust-toolchain.toml.bak ./Cargo.toml.bak
+  cargo update --workspace # drops the removed crates from Cargo.lock
+else
+  rm -rf ./crates ./.cargo ./.config ./target
+  rm -f ./Cargo.toml ./Cargo.lock ./clippy.toml ./deny.toml ./rust-toolchain.toml ./rustfmt.toml
+  rm -rf ./.github/drafts
+  rm -f ./.github/workflows/rust.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
+  rm -rf ./web/src/lib/platform/tauri ./web/src/lib/platform/web/wasm
+  rm -f ./web/src/lib/platform/command.ts ./web/src/lib/testing/load-wasm.ts ./web/scripts/wasm.ts
+  sed -i.bak '/[wW]asm/d' web/vite.config.ts
+  sed -i.bak 's|, "src/lib/platform/web/wasm/\*.js"||' web/tsconfig.json
+  rm -f ./web/vite.config.ts.bak ./web/tsconfig.json.bak
+  # Without Rust, the example backend is TypeScript.
+  cat >web/src/lib/platform/backend.ts <<'TS'
+import { Context, type Effect } from "effect";
+
+export interface Greeting {
+  readonly message: string;
+}
+
+export type GreetError =
+  | { readonly _tag: "EmptyName" }
+  | { readonly _tag: "NameTooLong"; readonly max: number };
+
+/** Your own application logic, or calls to a server. */
+export class Backend extends Context.Service<
+  Backend,
+  {
+    readonly greet: (name: string) => Effect.Effect<Greeting, GreetError>;
+  }
+>()("web/lib/platform/Backend") {}
+TS
+  cat >web/src/lib/platform/web/backend.ts <<'TS'
+import { Effect, Layer } from "effect";
+
+import { Backend, type GreetError } from "../backend.ts";
+
+const MAX_NAME_LENGTH = 50;
+
+export const WebBackend = Layer.succeed(Backend, {
+  greet: Effect.fn("WebBackend.greet")(function* (input: string) {
+    const name = input.trim();
+    if (name === "") {
+      return yield* Effect.fail<GreetError>({ _tag: "EmptyName" });
+    }
+    if (Array.from(name).length > MAX_NAME_LENGTH) {
+      return yield* Effect.fail<GreetError>({ _tag: "NameTooLong", max: MAX_NAME_LENGTH });
+    }
+    return { message: `Hello, ${name}!` };
+  }),
+});
+TS
+  cat >web/src/lib/platform/index.ts <<'TS'
+export { WebPlatform as PlatformLive } from "./web/index.ts";
+TS
+  pnpm pkg delete scripts.desktop scripts.bindings 'scripts["e2e:desktop"]'
+  pnpm --filter web remove @tauri-apps/api @tauri-apps/plugin-http @tauri-apps/plugin-notification
+  pnpm exec vp fmt web
+fi
+
+rm -f ./scripts/eject.sh
+rmdir ./scripts 2>/dev/null || true
+echo "Done. README.md and AGENTS.md still describe the full template; trim them to match."

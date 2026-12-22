@@ -1,0 +1,23 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        // Most of `@effect/vitest` and `effect/*` is marked unstable; the lockfile guards against breakage.
+        "diagnosticSeverity": { "unstableApiUsage": "off" }
+      }
+    ]
+  },
+  "include": ["src", "e2e", "scripts", "*.config.ts"],
+  "exclude": ["src/service-worker", "src/lib/platform/web/wasm/*.js"]
+}

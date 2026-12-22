@@ -1,0 +1,5 @@
+{
+  // For `svelte-check` only: the linter rejects any config with a content mapper.
+  "extends": "./tsconfig.json",
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "include": ["src/**/*"] }]
+}

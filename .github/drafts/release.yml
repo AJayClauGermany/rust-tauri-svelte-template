@@ -1,0 +1,61 @@
+# DRAFT: GitHub ignores this folder, so nothing here runs. To enable releases, move this file to
+# `.github/workflows/`, go through the TODOs and push a tag such as `v0.1.0`.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04 # the oldest supported version, so the result runs on more systems
+          - os: windows-latest
+          - os: macos-latest
+            args: --target universal-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev libayatana-appindicator3-dev
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .node-version
+          cache: true
+      # TODO: sign the builds. Unsigned apps trigger warnings on macOS and Windows.
+      #   macOS: https://v2.tauri.app/distribute/sign/macos/
+      #   Windows: https://v2.tauri.app/distribute/sign/windows/
+      # TODO: for automatic updates, set up https://v2.tauri.app/plugin/updater/
+      - run: vp run --filter desktop build ${{ matrix.args }}
+      - uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          files: |
+            target/**/release/bundle/**/*.AppImage
+            target/**/release/bundle/**/*.deb
+            target/**/release/bundle/**/*.rpm
+            target/**/release/bundle/**/*.dmg
+            target/**/release/bundle/**/*.msi
+            target/**/release/bundle/**/*-setup.exe
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .node-version
+          cache: true
+      - run: vp run --filter web build
+      # TODO: deploy `web/build` to a static host. It must answer unknown paths with `index.html`.

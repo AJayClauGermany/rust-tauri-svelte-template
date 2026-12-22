@@ -1,0 +1,27 @@
+{
+  "name": "app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config --no-agent",
+    "dev": "vp run --filter web dev",
+    "desktop": "vp run --filter desktop dev",
+    "bindings": "cargo wasm && vp run --filter desktop bindings",
+    "fix": "vp check --fix && vp run --filter desktop fix",
+    "check": "vp check && vp run --filter web --filter desktop check",
+    "test": "vp run --filter web --filter desktop test",
+    "build": "vp run --filter web --filter desktop build",
+    "e2e": "vp run --filter web e2e",
+    "e2e:desktop": "vp run --filter desktop e2e",
+    "look": "vp run --filter web look"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": "^22.22.1 || ^24.11.0 || >=26.0.0"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

@@ -1,0 +1,6 @@
+# Pinned so a new Clippy release never breaks the build unannounced.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"
+targets = ["wasm32-unknown-unknown"]

@@ -1,0 +1,92 @@
+[workspace]
+resolver = "3"
+# Every Rust crate lives in `crates/`, so adding or deleting one needs no edit to `members`.
+members = ["crates/*"]
+# What plain `cargo build`, `cargo nextest run` and so on act on: everything that builds without Tauri.
+default-members = ["crates/cli", "crates/core", "crates/storage"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MPL-2.0"
+publish = false
+
+# Shared by several crates. Dependencies only one crate needs (Tauri, clap, …) stay in that crate,
+# so deleting the crate removes them too.
+[workspace.dependencies]
+app-core = { path = "crates/core" }
+serde = { version = "1.0.230", features = ["derive"] }
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+thiserror = "2.0.21"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unused = { level = "warn", priority = -1 }
+
+# Everything is `warn` so half-finished code still compiles; `cargo lint` and CI turn warnings into errors.
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+# Transitive duplicates are out of our hands.
+multiple_crate_versions = "allow"
+# Contradicts rustc's `unreachable_pub`.
+redundant_pub_crate = "allow"
+
+# `restriction` is not meant to be enabled wholesale (its lints contradict each other), so pick the useful ones.
+# No panicking paths outside tests (see clippy.toml):
+expect_used = "warn"
+indexing_slicing = "warn"
+panic = "warn"
+string_slice = "warn"
+todo = "warn"
+unimplemented = "warn"
+unreachable = "warn"
+unwrap_used = "warn"
+# No silently lossy or surprising operations:
+arithmetic_side_effects = "warn"
+as_conversions = "warn"
+float_cmp_const = "warn"
+let_underscore_must_use = "warn"
+lossy_float_literal = "warn"
+map_err_ignore = "warn"
+mem_forget = "warn"
+# No debugging leftovers; use `tracing`:
+dbg_macro = "warn"
+print_stderr = "warn"
+print_stdout = "warn"
+# Suppressions must be `#[expect(…, reason = "…")]`:
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+# Consistency:
+clone_on_ref_ptr = "warn"
+empty_structs_with_brackets = "warn"
+redundant_type_annotations = "warn"
+rest_pat_in_fully_bound_structs = "warn"
+self_named_module_files = "warn"
+str_to_string = "warn"
+tests_outside_test_module = "warn"
+undocumented_unsafe_blocks = "warn"
+unneeded_field_pattern = "warn"
+
+[profile.release]
+codegen-units = 1
+lto = true
+panic = "abort"
+strip = true
+
+# For the browser, where download size matters more than speed.
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+# wasm-bindgen reads these sections, then removes them itself.
+strip = "none"

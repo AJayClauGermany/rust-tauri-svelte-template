@@ -1,0 +1,13 @@
+---
+source: crates/cli/src/tui.rs
+expression: screen
+---
+"App                                     "
+"                                        "
+"┌Name──────────────────────────────────┐"
+"│otta Viktualia Rullgardina Långstrump │"
+"└──────────────────────────────────────┘"
+"Hello, Pippilotta Viktualia Rullgardina "
+"Långstrump!                             "
+"                                        "
+"Enter greet  Esc quit                   "
