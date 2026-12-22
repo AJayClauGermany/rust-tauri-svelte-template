@@ -16,7 +16,6 @@ publish = false
 # so deleting the crate removes them too.
 [workspace.dependencies]
 app-core = { path = "crates/core" }
-app-storage = { path = "crates/storage" }
 serde = { version = "1.0.230", features = ["derive"] }
 specta = { version = "=2.0.0-rc.29", features = ["derive"] }
 thiserror = "2.0.21"

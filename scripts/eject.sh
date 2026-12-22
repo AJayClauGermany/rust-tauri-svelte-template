@@ -36,7 +36,7 @@ else
   cat >web/src/lib/platform/index.ts <<'TS'
 export { WebPlatform as PlatformLive } from "./web/index.ts";
 TS
-  pnpm pkg delete scripts.desktop scripts.bindings scripts.e2e:desktop
+  pnpm pkg delete scripts.desktop scripts.bindings 'scripts["e2e:desktop"]'
   pnpm --filter web remove @tauri-apps/api @tauri-apps/plugin-http @tauri-apps/plugin-notification
 fi
 

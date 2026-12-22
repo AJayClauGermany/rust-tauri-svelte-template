@@ -16,7 +16,7 @@ sqlite = ["app-storage/sqlite"]
 
 [dependencies]
 app-core = { workspace = true, features = ["specta"] }
-app-storage.workspace = true
+app-storage = { path = "../storage" }
 serde.workspace = true
 specta.workspace = true
 specta-typescript = "=0.0.16"
