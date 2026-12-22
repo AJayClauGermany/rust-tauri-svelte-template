@@ -7,6 +7,11 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 /** Commands */
 export const commands = {
 	greet: (name: string, options?: InvokeOptions) => typedError<Greeting, GreetError>(__TAURI_INVOKE("greet", { name }, options)),
+	storageGet: (key: string, options?: InvokeOptions) => typedError<string | null, StorageError>(__TAURI_INVOKE("storage_get", { key }, options)),
+	storageSet: (key: string, value: string, options?: InvokeOptions) => typedError<null, StorageError>(__TAURI_INVOKE("storage_set", { key, value }, options)),
+	storageRemove: (key: string, options?: InvokeOptions) => typedError<null, StorageError>(__TAURI_INVOKE("storage_remove", { key }, options)),
+	storageClear: (options?: InvokeOptions) => typedError<null, StorageError>(__TAURI_INVOKE("storage_clear", undefined, options)),
+	storageKeys: (options?: InvokeOptions) => typedError<string[], StorageError>(__TAURI_INVOKE("storage_keys", undefined, options)),
 };
 
 /** Built-in Tauri events */
@@ -64,6 +69,9 @@ export type Greeting = {
 	/**  Text to show to the user. */
 	message: string,
 };
+
+/**  A [`StoreError`] in a form the frontend can receive. */
+export type StorageError = { _tag: "StorageError"; message: string };
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

@@ -6,6 +6,8 @@ target/
 /crates/desktop/gen/
 .vite-hooks/_/
 .vitest/
+.playwright/
+.screenshots/
 coverage/
 
 # Local environment

@@ -1,10 +1,12 @@
 //! Tauri shell around `app-core`: windows, IPC and nothing else.
 
 mod commands;
+mod storage;
 
 use std::path::{Path, PathBuf};
 
 use specta_typescript::Typescript;
+use tauri::Manager as _;
 use tauri_specta::{Builder, ErrorHandlingMode, collect_commands};
 use tracing_subscriber::EnvFilter;
 
@@ -12,13 +14,20 @@ use tracing_subscriber::EnvFilter;
 fn ipc() -> Builder<tauri::Wry> {
     Builder::new()
         .error_handling(ErrorHandlingMode::Result)
-        .commands(collect_commands![commands::greet])
+        .commands(collect_commands![
+            commands::greet,
+            storage::storage_get,
+            storage::storage_set,
+            storage::storage_remove,
+            storage::storage_clear,
+            storage::storage_keys,
+        ])
 }
 
-/// The generated TypeScript client, checked in at `web/src/lib/backend/bindings.ts`.
+/// The generated TypeScript client, checked in at `web/src/lib/platform/tauri/bindings.ts`.
 #[must_use]
 pub fn bindings_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/src/lib/backend/bindings.ts")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/src/lib/platform/tauri/bindings.ts")
 }
 
 /// Writes the TypeScript client for all commands to `path`.
@@ -41,6 +50,16 @@ pub fn run() -> tauri::Result<()> {
         .init();
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_notification::init())
+        .setup(|app| {
+            // Lets a development build call servers on this machine, which a release may not.
+            #[cfg(debug_assertions)]
+            app.add_capability(include_str!("../capability-dev.json"))?;
+
+            app.manage(storage::open(app.handle())?);
+            Ok(())
+        })
         .invoke_handler(ipc().invoke_handler())
         .run(tauri::generate_context!())
 }

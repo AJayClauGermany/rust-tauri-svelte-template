@@ -24,6 +24,13 @@ export default defineConfig({
       "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
       "typescript/no-explicit-any": "error",
       "typescript/no-non-null-assertion": "error",
+      // These misread Effect: services and errors are classes, `Effect.catch` is not a promise,
+      // `return yield*` marks a failure, and `undefined` is a value.
+      "eslint/max-classes-per-file": "off",
+      "typescript/consistent-return": "off",
+      "unicorn/no-useless-undefined": "off",
+      "unicorn/prefer-top-level-await": "off",
+      "eslint/no-underscore-dangle": ["error", { allow: ["_tag"] }],
       // Demands `Readonly<…>` on nearly every callback.
       "typescript/prefer-readonly-parameter-types": "off",
       "vite-plus/prefer-vite-plus-imports": "error",
@@ -42,6 +49,11 @@ export default defineConfig({
           // The linter cannot see the types of imported `.svelte` files; `svelte-check` can.
           "typescript/no-unsafe-assignment": "off",
         },
+      },
+      {
+        files: ["crates/desktop/e2e/**"],
+        // WebDriver replies are untyped.
+        rules: { "typescript/no-unsafe-type-assertion": "off" },
       },
     ],
   },

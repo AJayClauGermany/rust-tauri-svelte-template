@@ -18,5 +18,6 @@
       }
     ]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "e2e", "scripts", "*.config.ts"],
+  "exclude": ["src/service-worker"]
 }

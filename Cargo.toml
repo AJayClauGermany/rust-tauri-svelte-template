@@ -1,7 +1,9 @@
 [workspace]
 resolver = "3"
-# Every Rust crate lives in `crates/`, so adding or deleting one never needs an edit here.
+# Every Rust crate lives in `crates/`, so adding or deleting one needs no edit to `members`.
 members = ["crates/*"]
+# What plain `cargo build`, `cargo nextest run` and so on act on: everything that builds without Tauri.
+default-members = ["crates/cli", "crates/core", "crates/storage"]
 
 [workspace.package]
 version = "0.1.0"
@@ -14,8 +16,10 @@ publish = false
 # so deleting the crate removes them too.
 [workspace.dependencies]
 app-core = { path = "crates/core" }
+app-storage = { path = "crates/storage" }
 serde = { version = "1.0.230", features = ["derive"] }
 specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+thiserror = "2.0.21"
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 

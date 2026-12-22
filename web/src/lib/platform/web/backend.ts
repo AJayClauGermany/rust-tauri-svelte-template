@@ -1,12 +1,15 @@
 import { Effect, Layer } from "effect";
 
-import { Backend, type GreetError } from "./backend.ts";
+import { Backend, type GreetError } from "../backend.ts";
 
 const MAX_NAME_LENGTH = 50;
 
-/** Runs without Rust: used in a plain browser and in tests. */
-export const BrowserBackend = Layer.succeed(Backend, {
-  greet: Effect.fn("BrowserBackend.greet")(function* (input: string) {
+/**
+ * The backend without Rust. `contracts/` holds the cases that keep it in line with `app-core`. For
+ * logic too big to write twice, call a server here instead.
+ */
+export const WebBackend = Layer.succeed(Backend, {
+  greet: Effect.fn("WebBackend.greet")(function* (input: string) {
     const name = input.trim();
     if (name === "") {
       return yield* Effect.fail<GreetError>({ _tag: "EmptyName" });

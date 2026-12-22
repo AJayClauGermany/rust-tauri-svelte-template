@@ -2,17 +2,18 @@
   import { ManagedRuntime } from "effect";
   import type { Component } from "svelte";
 
-  import { type AppLayer, setRuntime } from "../runtime.ts";
+  import type { PlatformLayer } from "../platform/platform.ts";
+  import { setRuntime } from "../runtime.ts";
 
   interface Props {
     readonly component: Component;
-    readonly layer: AppLayer;
+    readonly platform: PlatformLayer;
   }
 
-  const { component: Subject, layer }: Props = $props();
+  const { component: Subject, platform }: Props = $props();
 
-  // svelte-ignore state_referenced_locally (a test never swaps its layer)
-  setRuntime(ManagedRuntime.make(layer));
+  // svelte-ignore state_referenced_locally (a test never swaps its platform)
+  setRuntime(ManagedRuntime.make(platform));
 </script>
 
 <Subject />

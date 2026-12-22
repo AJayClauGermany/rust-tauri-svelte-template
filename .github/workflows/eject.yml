@@ -20,7 +20,7 @@ jobs:
           tool: cargo-nextest
       - run: scripts/eject.sh rust
       - run: cargo lint
-      - run: cargo nextest run --workspace --profile ci
+      - run: cargo nextest run --all-features --profile ci
 
   web:
     runs-on: ubuntu-latest
@@ -34,3 +34,5 @@ jobs:
       - run: vp run check
       - run: vp run test
       - run: vp run build
+      - run: vp exec --filter web playwright install --with-deps chromium
+      - run: vp run e2e

@@ -65,23 +65,22 @@ pub fn greet(name: &str) -> Result<Greeting, GreetError> {
 mod tests {
     use super::*;
 
-    #[test]
-    fn trims_surrounding_whitespace() {
-        assert_eq!(greet("  Ada ").unwrap().message, "Hello, Ada!");
+    #[derive(Deserialize)]
+    struct Case {
+        name: String,
+        greeting: Option<Greeting>,
+        error: Option<GreetError>,
     }
 
+    /// The web version of `greet` has to pass the same cases.
     #[test]
-    fn rejects_blank_names() {
-        assert_eq!(greet(" \t"), Err(GreetError::EmptyName));
-    }
-
-    #[test]
-    fn limits_length_in_characters_not_bytes() {
-        let longest = "é".repeat(50);
-        assert!(greet(&longest).is_ok());
-        assert_eq!(
-            greet(&format!("{longest}é")),
-            Err(GreetError::NameTooLong { max: 50 })
-        );
+    fn fulfils_the_contract() {
+        let cases: Vec<Case> =
+            serde_json::from_str(include_str!("../../../contracts/greet.json")).unwrap();
+        for case in cases {
+            let result = greet(&case.name);
+            assert_eq!(result.clone().ok(), case.greeting, "{:?}", case.name);
+            assert_eq!(result.err(), case.error, "{:?}", case.name);
+        }
     }
 }

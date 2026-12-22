@@ -14,8 +14,11 @@ specta = ["dep:specta"]
 [dependencies]
 serde.workspace = true
 specta = { workspace = true, optional = true }
-thiserror = "2.0.21"
+thiserror.workspace = true
 tracing.workspace = true
+
+[dev-dependencies]
+serde_json = "1.0.157"
 
 [lints]
 workspace = true

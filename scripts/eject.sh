@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reduces this template to one half:
 #
-#   scripts/eject.sh rust   keep crates/core and crates/cli
+#   scripts/eject.sh rust   keep the crates that do not need Tauri
 #   scripts/eject.sh web    keep web/
 #
 # Needs a clean working tree, so `git restore .` undoes it.
@@ -24,19 +24,20 @@ if [[ "$target" == rust ]]; then
   fi
   rm -rf ./web ./crates/desktop ./node_modules ./.vite-hooks
   rm -f ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./vite.config.ts ./.node-version
+  rm -rf ./.github/drafts
   rm -f ./.github/workflows/web.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
   cargo update --workspace # drops the removed crates from Cargo.lock
 else
   rm -rf ./crates ./.cargo ./.config ./target
   rm -f ./Cargo.toml ./Cargo.lock ./clippy.toml ./deny.toml ./rust-toolchain.toml ./rustfmt.toml
+  rm -rf ./.github/drafts
   rm -f ./.github/workflows/rust.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
-  rm -f ./web/src/lib/backend/bindings.ts ./web/src/lib/backend/tauri.ts ./web/src/lib/backend/tauri.test.ts
-  cat >web/src/lib/backend/index.ts <<'TS'
-export { Backend, type GreetError, type Greeting } from "./backend.ts";
-export { BrowserBackend as BackendLive } from "./browser.ts";
+  rm -rf ./web/src/lib/platform/tauri
+  cat >web/src/lib/platform/index.ts <<'TS'
+export { WebPlatform as PlatformLive } from "./web/index.ts";
 TS
-  pnpm pkg delete scripts.desktop scripts.bindings
-  pnpm --filter web remove @tauri-apps/api
+  pnpm pkg delete scripts.desktop scripts.bindings scripts.e2e:desktop
+  pnpm --filter web remove @tauri-apps/api @tauri-apps/plugin-http @tauri-apps/plugin-notification
 fi
 
 rm -f ./scripts/eject.sh

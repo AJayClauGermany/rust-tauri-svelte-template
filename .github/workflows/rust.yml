@@ -23,7 +23,7 @@ jobs:
           tool: cargo-nextest
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --exclude app-desktop --all-targets --all-features -- -D warnings
-      - run: cargo nextest run --locked --workspace --exclude app-desktop --profile ci
+      - run: cargo nextest run --locked --workspace --exclude app-desktop --all-features --profile ci
       - run: cargo test --locked --workspace --exclude app-desktop --doc
 
   dependencies:

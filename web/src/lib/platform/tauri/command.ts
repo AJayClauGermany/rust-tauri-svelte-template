@@ -1,7 +1,4 @@
-import { Effect, Layer, Predicate } from "effect";
-
-import { Backend } from "./backend.ts";
-import { commands } from "./bindings.ts";
+import { Effect, Predicate } from "effect";
 
 type CommandResult<A, E> = { status: "ok"; data: A } | { status: "error"; error: E };
 
@@ -10,7 +7,7 @@ type CommandResult<A, E> = { status: "ok"; data: A } | { status: "error"; error:
  * Anything else, such as the plain strings Tauri rejects with when a command is missing or not
  * permitted, is a bug and becomes a defect.
  */
-const call = <A, E extends { readonly _tag: string }>(
+export const call = <A, E extends { readonly _tag: string }>(
   command: () => Promise<CommandResult<A, E>>,
 ): Effect.Effect<A, E> =>
   Effect.promise(command).pipe(
@@ -23,8 +20,3 @@ const call = <A, E extends { readonly _tag: string }>(
         : Effect.die(result.error);
     }),
   );
-
-/** Calls the Rust commands. Does not compile if `Backend` and the generated bindings disagree. */
-export const TauriBackend = Layer.succeed(Backend, {
-  greet: (name) => call(() => commands.greet(name)),
-});

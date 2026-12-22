@@ -2,15 +2,7 @@
   import Greeter from "#lib/greeting/Greeter.svelte";
 </script>
 
-<main>
-  <h1>App</h1>
+<main class="mx-auto max-w-2xl p-8">
+  <h1 class="mb-6 text-3xl font-semibold tracking-tight">App</h1>
   <Greeter />
 </main>
-
-<style>
-  main {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: 2rem;
-  }
-</style>

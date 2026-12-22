@@ -1,0 +1,30 @@
+[package]
+name = "app-storage"
+description = "Persistent key-value storage: a JSON file, or SQLite with the `sqlite` feature."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Adds `SqliteStore`.
+sqlite = ["dep:sqlx"]
+
+[dependencies]
+serde_json = "1.0.157"
+sqlx = { version = "0.9.1", default-features = false, features = [
+  "macros",
+  "migrate",
+  "runtime-tokio",
+  "sqlite",
+], optional = true }
+thiserror.workspace = true
+tokio = { version = "1.55.0", features = ["fs", "sync"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+tokio = { version = "1.55.0", features = ["macros", "rt"] }
+
+[lints]
+workspace = true

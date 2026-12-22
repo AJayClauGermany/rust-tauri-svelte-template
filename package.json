@@ -10,7 +10,10 @@
     "fix": "vp check --fix && vp run --filter desktop fix",
     "check": "vp check && vp run --filter web --filter desktop check",
     "test": "vp run --filter web --filter desktop test",
-    "build": "vp run --filter web --filter desktop build"
+    "build": "vp run --filter web --filter desktop build",
+    "e2e": "vp run --filter web e2e",
+    "e2e:desktop": "vp run --filter desktop e2e",
+    "look": "vp run --filter web look"
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",

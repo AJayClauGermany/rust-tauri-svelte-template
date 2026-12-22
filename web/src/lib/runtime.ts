@@ -1,13 +1,8 @@
-import type { Layer, ManagedRuntime } from "effect";
+import type { ManagedRuntime } from "effect";
 import { createContext } from "svelte";
 
-import type { Backend } from "./backend/backend.ts";
-
-/** Services available to every component. Add new ones with `|`. */
-export type AppServices = Backend;
-
-export type AppLayer = Layer.Layer<AppServices>;
+import type { Platform } from "./platform/platform.ts";
 
 /** The root layout provides the runtime; components run Effects with `getRuntime().runPromise(…)`. */
 export const [getRuntime, setRuntime] =
-  createContext<ManagedRuntime.ManagedRuntime<AppServices, never>>();
+  createContext<ManagedRuntime.ManagedRuntime<Platform, never>>();

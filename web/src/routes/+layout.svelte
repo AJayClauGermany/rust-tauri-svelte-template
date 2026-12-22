@@ -2,14 +2,14 @@
   import { ManagedRuntime } from "effect";
 
   import "../app.css";
-  import { BackendLive } from "#lib/backend/index.ts";
   import { setRuntime } from "#lib/runtime.ts";
 
   import type { LayoutProps } from "./$types";
 
-  const { children }: LayoutProps = $props();
+  const { children, data }: LayoutProps = $props();
 
-  setRuntime(ManagedRuntime.make(BackendLive));
+  // svelte-ignore state_referenced_locally (the platform never changes while the app runs)
+  setRuntime(ManagedRuntime.make(data.platform));
 </script>
 
 {@render children()}

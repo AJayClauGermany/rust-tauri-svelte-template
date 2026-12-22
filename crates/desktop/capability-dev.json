@@ -1,0 +1,6 @@
+{
+  "identifier": "dev",
+  "description": "Added to development builds only, see `run` in `lib.rs`.",
+  "windows": ["main"],
+  "permissions": [{ "identifier": "http:default", "allow": [{ "url": "http://localhost:*" }] }]
+}

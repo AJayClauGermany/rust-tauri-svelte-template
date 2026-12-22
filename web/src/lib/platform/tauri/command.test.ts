@@ -3,8 +3,8 @@ import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { Cause, Effect, Exit } from "effect";
 import { afterEach } from "vite-plus/test";
 
-import { Backend } from "./backend.ts";
-import { TauriBackend } from "./tauri.ts";
+import { Backend } from "../backend.ts";
+import { TauriBackend } from "./backend.ts";
 
 const greet = Backend.use((backend) => backend.greet("Ada")).pipe(Effect.provide(TauriBackend));
 

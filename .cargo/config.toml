@@ -1,2 +1,4 @@
 [alias]
-lint = "clippy --workspace --all-targets --all-features -- -D warnings"
+# Without Tauri, and with it.
+lint = "clippy --all-targets --all-features -- -D warnings"
+lint-all = "clippy --workspace --all-targets --all-features -- -D warnings"
