@@ -19,9 +19,10 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
-# Prints `maskfile.md` after a change to one command. Fails if there is no such command.
+# Changes one command in `maskfile.md`. Fails if there is no such command.
 edit_command() { # edit_command drop|describe|run <command> [text]
-  action="$1" name="$2" text="${3:-}" awk '
+  # `$(…)` also removes the empty line that dropping the last command leaves behind.
+  commands="$(action="$1" name="$2" text="${3:-}" awk '
     BEGIN { action = ENVIRON["action"] }
     !fenced && /^##+ / {
       level = index($0, " ") - 1
@@ -40,8 +41,8 @@ edit_command() { # edit_command drop|describe|run <command> [text]
     current && action == "describe" && /^> / { print "> " ENVIRON["text"]; next }
     !dropping && !skipping
     END { exit !found }
-  ' maskfile.md >maskfile.md.new
-  mv maskfile.md.new maskfile.md
+  ' maskfile.md)"
+  printf '%s\n' "$commands" >maskfile.md
 }
 # Removes commands, including their parts.
 drop() { for name in "$@"; do edit_command drop "$name"; done; }
