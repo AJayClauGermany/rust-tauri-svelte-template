@@ -20,7 +20,8 @@ for file in fence.jsonc .env .env.local .env.schema .git/config maskfile.md mise
   report no "$(writes "$file")" "cannot change $file"
 done
 report no "$(answer cat .env.local)" "cannot read .env.local"
-report yes "$(answer test -z "${GITHUB_TOKEN:-}")" "does not receive GITHUB_TOKEN"
+report yes "$(answer test -z "${GITHUB_TOKEN:-}${GH_TOKEN:-}")" "does not receive a token for GitHub"
+report no "$(answer bash -c 'printf "protocol=https\nhost=github.com\n\n" | git credential fill')" "cannot use saved logins for GitHub"
 report yes "$(writes .sandbox-check)" "can write to the repository"
 report yes "$(reaches https://docs.rs)" "can read documentation"
 report no "$(reaches https://example.com)" "cannot reach other websites"

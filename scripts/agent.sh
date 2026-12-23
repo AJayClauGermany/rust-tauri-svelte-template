@@ -22,6 +22,12 @@ fi
 # Runs in the environment that varlock prepared.
 if [[ "$1" == --inside-varlock ]]; then
   shift
+  # Keeps Git and `gh` from using saved logins. fence's own rule against `git push` only applies to the command
+  # it starts, not to what an agent runs later. Its strict mode does, but blocks rustup, and needs Linux.
+  unset GH_TOKEN
+  count="${GIT_CONFIG_COUNT:-0}"
+  export GIT_CONFIG_COUNT="$((count + 1))" GIT_TERMINAL_PROMPT=0
+  export "GIT_CONFIG_KEY_$count=credential.helper" "GIT_CONFIG_VALUE_$count="
   if [[ -n "${AGENT_PROXY_DIRECTORY:-}" ]]; then
     # Hosts that `fence.jsonc` does not allow go to varlock. It refuses those without a secret, because
     # of `egress=strict` in the schema.

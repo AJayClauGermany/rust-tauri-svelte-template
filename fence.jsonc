@@ -1,7 +1,8 @@
 // What agents may do on your computer. `mask agent claude` starts one with these limits.
 // See https://fencesandbox.com. Agents cannot change this file: edit it yourself.
 {
-  // Agents, package registries and GitHub, but no `git push`, publishing or reading of SSH keys.
+  // Agents, package registries and GitHub, but no reading of SSH keys. It also lists forbidden commands,
+  // such as `git push`, but does not stop agents from running most of them. Missing logins do.
   "extends": "code",
   "network": {
     "allowedDomains": [
@@ -49,7 +50,12 @@
   "filesystem": {
     // Where pnpm keeps packages on macOS. The template has the place on Linux.
     "allowWrite": ["~/Library/pnpm/**", "~/Library/Caches/pnpm/**"],
-    "denyRead": ["**/.env.local", "~/.config/gh/**", "~/.config/varlock/local-encrypt/**"],
+    "denyRead": [
+      "**/.env.local",
+      "~/.config/gh/**",
+      "~/.config/varlock/local-encrypt/**",
+      "~/.npmrc",
+    ],
     "denyWrite": [
       // What starts the sandbox, or runs outside of it without being asked to. Linux can only protect
       // files that exist, so `scripts/agent.sh` creates those that may be missing.

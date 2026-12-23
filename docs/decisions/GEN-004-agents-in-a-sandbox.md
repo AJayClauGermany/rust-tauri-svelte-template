@@ -14,6 +14,8 @@ People use different agents with this template, on macOS and Linux. Each agent h
 
 `mask agent` runs every agent in [fence](https://fencesandbox.com), with the limits in `fence.jsonc`. `.env.schema` describes the environment variables for [varlock](https://varlock.dev), which checks them, generates types for both languages and keeps secrets out of the sandbox.
 
+Each has one job: fence limits files and websites, and varlock knows the variables and secrets. fence's list of forbidden commands is not a limit, because it hardly applies to what an agent runs itself. What must not happen is prevented by hiding the login it needs.
+
 Whatever varlock reads can also run commands. So nothing it reads outside of the sandbox may be writable inside, and `scripts/env.sh` and `scripts/agent.sh` are the only places that call it.
 
 ## Instead of

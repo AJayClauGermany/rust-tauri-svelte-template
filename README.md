@@ -39,13 +39,13 @@ mask dev desktop
 mask agent claude
 ```
 
-This runs an agent in a sandbox, on macOS and Linux. It can edit the project, run its tests, install packages and read documentation. It cannot reach other websites, push, read your SSH keys, or see secrets that [.env.schema](.env.schema) describes. Any agent works: `mask agent codex`, `mask agent opencode`, `mask agent pi`. Install the agent yourself first.
+This runs an agent in a sandbox, on macOS and Linux. It can edit the project, run its tests, install packages and read documentation. It cannot reach other websites, read your SSH keys, use the logins that Git, `gh` and npm saved, or see secrets that [.env.schema](.env.schema) describes. So it has nothing to push or publish with. Any agent works: `mask agent codex`, `mask agent opencode`, `mask agent pi`. Install the agent yourself first.
 
 - [fence.jsonc](fence.jsonc) holds the limits. Add websites there.
 - `mask sandbox` checks that it works on your computer. On Ubuntu 24.04 and later, AppArmor may first need [permission for it](https://github.com/fencesandbox/fence/blob/main/docs/troubleshooting.md).
 - `mask env` says which environment variables are missing or wrong. Put your values in `.env.local`.
 
-What it does not cover: an agent can read most other files in your home folder, and environment variables that `.env.schema` does not mention. The code it writes also runs without limits once you run it yourself, so look at the changes first.
+What it does not cover: an agent can read most other files in your home folder, and environment variables that `.env.schema` does not mention. A token there, or in the address of a Git remote, still works. The code it writes also runs without limits once you run it yourself, so look at the changes first.
 
 ## Starting a project
 
