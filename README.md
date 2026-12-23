@@ -66,7 +66,7 @@ mask eject rust
 mask eject web
 ```
 
-With one half, there is only one kind of command left, so this also removes `maskfile.md`: use Cargo or pnpm directly. mise still installs the tools. CI runs both on every change, so the split cannot quietly break.
+Either way, Mask and mise stay, without the commands and tools that only the other half needs. So do the sandbox for agents and `.env.schema`, which then generates types for the language that is left. CI runs both on every change, so the split cannot quietly break.
 
 ## What is included
 

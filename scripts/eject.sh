@@ -4,8 +4,8 @@
 #   scripts/eject.sh rust   keep the crates that do not need Tauri
 #   scripts/eject.sh web    keep web/
 #
-# Needs a clean working tree, so `git restore .` undoes it. One half needs no common commands, so this
-# removes `maskfile.md`, but keeps `mise.toml` for the tools that are left.
+# Needs a clean working tree, so `git restore .` undoes it. Keeps `mise.toml` and `maskfile.md`, without
+# the tools and commands that only the other half needs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,14 +19,50 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
-rm -f ./maskfile.md ./.github/workflows/setup.yml
-sed -i.bak '/maskfile/d; /^mask = /d; /^# What Tauri needs/,/^$/{/./d;}' mise.toml
-sed -i.bak '/"maskfile.md",/d; s|mask agent|scripts/agent.sh|' fence.jsonc
-sed -i.bak 's|mask env|scripts/env.sh show|' .env.schema
-sed -i.bak 's|mask env|scripts/env.sh show|; s|mask bindings|scripts/env.sh generate|' scripts/env.sh
-sed -i.bak 's/ maskfile.md//' scripts/agent-check.sh
+# Prints `maskfile.md` after a change to one command. Fails if there is no such command.
+edit_command() { # edit_command drop|describe|run <command> [text]
+  action="$1" name="$2" text="${3:-}" awk '
+    BEGIN { action = ENVIRON["action"] }
+    !fenced && /^##+ / {
+      level = index($0, " ") - 1
+      title = substr($0, level + 2)
+      sub(/ [(\[].*/, "", title)
+      if (level <= dropping) dropping = 0
+      current = title == ENVIRON["name"]
+      if (current) found = 1
+      if (current && action == "drop") dropping = level
+    }
+    /^```/ {
+      fenced = !fenced
+      if (current && fenced && action == "run") { print; print ENVIRON["text"]; skipping = 1; next }
+      skipping = 0
+    }
+    current && action == "describe" && /^> / { print "> " ENVIRON["text"]; next }
+    !dropping && !skipping
+    END { exit !found }
+  ' maskfile.md >maskfile.md.new
+  mv maskfile.md.new maskfile.md
+}
+# Removes commands, including their parts.
+drop() { for name in "$@"; do edit_command drop "$name"; done; }
+
+drop eject icons "build desktop" "e2e desktop" "dev desktop"
+sed -i.bak '/^# What Tauri needs/,/^$/{/./d;}' mise.toml
 
 if [[ "$target" == rust ]]; then
+  drop dev e2e look "check web" "test web" "build web"
+  edit_command run fix "cargo fmt --all"
+  edit_command describe fix "Format everything"
+  edit_command run check "mask check rust && mask check docs && scripts/env.sh check"
+  edit_command run "check rust" "cargo fmt --check && cargo lint && cargo shear && cargo deny check"
+  edit_command describe "check rust" "Check the Rust code"
+  edit_command run test "mask test rust"
+  edit_command describe "test rust" "Test the Rust code"
+  edit_command describe test "Run all tests"
+  edit_command run build "mask build cli"
+  edit_command describe build "Build everything for release"
+  edit_command run bindings "scripts/env.sh generate"
+  edit_command describe bindings "Regenerate the types after changing .env.schema"
   node="$(cat .node-version)"
   openspec="$(sed -n 's/.*"@fission-ai\/openspec": "\(.*\)".*/\1/p' package.json)"
   archgate="$(sed -n 's/.*"archgate": "\(.*\)".*/\1/p' package.json)"
@@ -57,6 +93,13 @@ if [[ "$target" == rust ]]; then
   rm -f ./.cargo/config.toml.bak ./rust-toolchain.toml.bak ./Cargo.toml.bak ./deny.toml.bak
   cargo update --workspace # drops the removed crates from Cargo.lock
 else
+  drop cli tui sql mutants "check rust" "test rust" "build cli"
+  edit_command run e2e "mask e2e web"
+  edit_command describe e2e "Run the end-to-end tests in a browser"
+  edit_command describe build "Build the web app for release"
+  edit_command run bindings "scripts/env.sh generate"
+  edit_command describe bindings "Regenerate the types after changing .env.schema"
+  sed -i.bak '/rust-cache/d; /mask sql/d; /^env:/,/^$/d' .github/workflows/setup.yml
   sed -i.bak 's/, "rust"//; s/, `package.json` and `rust-toolchain.toml`/ and `package.json`/; /cargo/d' mise.toml
   sed -i.bak '/@generateRustEnv/d' .env.schema
   rm -rf ./crates ./.cargo ./.config ./target ./scripts/sql.sh
@@ -122,5 +165,5 @@ TS
   pnpm exec vp fmt web
 fi
 
-rm -f ./mise.toml.bak ./fence.jsonc.bak ./.env.schema.bak ./scripts/agent-check.sh.bak ./scripts/env.sh.bak ./scripts/eject.sh
+rm -f ./mise.toml.bak ./fence.jsonc.bak ./.env.schema.bak ./.github/workflows/setup.yml.bak ./scripts/eject.sh
 echo "Done. README.md and AGENTS.md still describe the full template; trim them to match."

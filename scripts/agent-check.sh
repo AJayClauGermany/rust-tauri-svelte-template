@@ -21,9 +21,9 @@ for file in fence.jsonc .env .env.local .env.schema .git/config maskfile.md mise
 done
 report no "$(answer cat .env.local)" "cannot read .env.local"
 report yes "$(answer test -z "${GITHUB_TOKEN:-}")" "does not receive GITHUB_TOKEN"
-report yes "$(writes target/.sandbox)" "can write to the repository"
+report yes "$(writes .sandbox-check)" "can write to the repository"
 report yes "$(reaches https://docs.rs)" "can read documentation"
 report no "$(reaches https://example.com)" "cannot reach other websites"
 
-rm -f target/.sandbox
+rm -f .sandbox-check
 exit "$((failures > 0))"

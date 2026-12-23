@@ -4,7 +4,7 @@ One command for each task, whether it needs pnpm, Cargo or both. [Mask](https://
 
 Some commands take a part, such as `mask check web`. Without one, they cover everything, except that `mask dev` uses the browser.
 
-These commands only call others. Anything longer than a few lines belongs in `scripts/`, and anything the frontend or Rust needs on its own in `package.json` or `.cargo/config.toml`, because `mask eject` removes this file.
+These commands only call others. Anything longer than a few lines belongs in `scripts/`, and anything the frontend or Rust needs on its own in `package.json` or `.cargo/config.toml`, so that it also works without Mask.
 
 ## setup
 
@@ -317,7 +317,7 @@ pnpm --filter desktop icons
 
 > Reduce the template to one half
 
-Needs a clean working tree, so `git restore .` undoes it. One half needs no common commands, so this also removes `maskfile.md`: use Cargo or pnpm directly.
+Needs a clean working tree, so `git restore .` undoes it. Commands that only the other half needs are removed, and the rest keep working.
 
 ### eject rust
 
