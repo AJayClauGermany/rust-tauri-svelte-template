@@ -36,6 +36,26 @@ Everything else, including components, uses these services. Never check for Taur
 4. Add the method to `platform/backend.ts`, then to `backend.ts` in `platform/tauri` and `platform/web`. Type checking fails if either disagrees with Rust.
 5. Add a check to `contract.ts` if the feature uses a new kind of input or output.
 
+## Documenting a change
+
+Before you change what the app does, choose a level. [docs/README.md](docs/README.md) compares them.
+
+| Level       | For                                            | Documents                      |
+| ----------- | ---------------------------------------------- | ------------------------------ |
+| `prototype` | Finding out if an idea is good                 | proposal, tasks                |
+| `feature`   | What other work will build on                  | proposal, design, specs, tasks |
+| `repair`    | Bugs and maintenance. Fix first, explain later | report, tasks, retrospective   |
+
+1. `mask change new <level> <name>` starts it. If the user did not name a level, choose the lightest that fits and say which.
+2. `mask change next <name>` says what to do now. Do that and nothing beyond it, then run it again, until everything is done.
+3. `mask change finish <name>` completes it, in the same pull request as the last of the work.
+
+Typos, upgrades and refactoring that need no explanation need no documents.
+
+`openspec/specs` says what the app does, and `docs/decisions` why it is built this way. Read what concerns your change, and point out where the user's request contradicts them. Never edit `openspec/specs` or the archive directly. Record a decision with `mask decide <domain> <title>` only if it is expensive to reverse, surprising, and had a real alternative.
+
+`skill-library` is for people to pick from. Do not follow those skills unless asked to.
+
 ## Prove it, or else test it
 
 When something can go wrong, use the first of these that works:
@@ -56,6 +76,8 @@ Tests describe behaviour through the public interface, so that rewriting the ins
 | No `fetch`, `localStorage` or `@tauri-apps/*` outside the platform   | Linter                      | `vite.config.ts`                |
 | Which crate may depend on Tauri or storage                           | cargo-deny                  | `deny.toml`                     |
 | No unused crates                                                     | cargo-shear                 | `Cargo.toml` of the crate       |
+| Documents of a change are complete and in order                      | OpenSpec and archgate       | `docs/decisions/GEN-001-*`      |
+| Decisions are complete, and what enforces them exists                | archgate                    | `docs/decisions/GEN-002-*`      |
 | No unchecked SQL, and no files or threads in the core                | Clippy                      | `clippy.toml`, also in the core |
 
 `mask check` runs all of them. `pnpm exec fallow guard <file>` shows which boundaries apply to a file before you edit it.
@@ -109,6 +131,7 @@ You only need the tools for the part you work on.
 | ---------- | --------------------------- | ----------------- | ---------------------------------- |
 | Frontend   | Node.js and Rust, not Tauri | `mask check web`  | `mask test web` and `mask e2e web` |
 | Rust       | Rust                        | `mask check rust` | `mask test rust`                   |
+| Documents  | Node.js                     | `mask check docs` | None                               |
 | Desktop    | Both, and Tauri             | `mask check`      | `mask test` and `mask e2e desktop` |
 
 - `mask check` and `mask test` cover all three. `mask fix` formats and auto-fixes. Run them before calling a change done.

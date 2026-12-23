@@ -9,7 +9,8 @@
     "bindings": "cargo wasm && vp run --filter desktop bindings",
     "fix": "vp check --fix && vp run --filter desktop fix",
     "structure": "fallow --quiet --fail-on-issues --skip health && fallow health --quiet --fail-on-issues --complexity",
-    "check": "vp check && vp run structure && vp run --filter web --filter desktop check",
+    "docs:check": "tsc --project docs && bash scripts/docs.sh check",
+    "check": "vp check && vp run structure && vp run docs:check && vp run --filter web --filter desktop check",
     "test": "vp run --filter web --filter desktop test",
     "build": "vp run --filter web --filter desktop build",
     "e2e": "vp run --filter web e2e",
@@ -18,6 +19,8 @@
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",
+    "@fission-ai/openspec": "2.4.2",
+    "archgate": "0.63.0",
     "fallow": "3.59.1",
     "typescript": "catalog:",
     "vite-plus": "catalog:"

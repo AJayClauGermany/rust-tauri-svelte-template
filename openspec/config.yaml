@@ -1,0 +1,14 @@
+# https://openspec.dev/docs/customize. The three levels are in `schemas`, and docs/README.md explains them.
+schema: feature
+
+# Added to the instructions for every document, and for doing the tasks.
+context: |
+  Read AGENTS.md first. It says where code goes, and how to prove or test it.
+  docs/decisions holds the decisions in force. Read those whose title concerns the change.
+  Write short sentences in plain words. State facts, and leave out what the reader can see in the code.
+
+operations:
+  apply:
+    guidance:
+      - Check off each task in tasks.md once its proof has passed, not before.
+      - If the work shows that a document is wrong, correct the document before continuing.

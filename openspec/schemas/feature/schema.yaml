@@ -1,0 +1,102 @@
+name: feature
+version: 1
+description: "Design something to build on: proposal, design, specs, tasks"
+
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Why this is needed and what changes
+    template: proposal.md
+    instruction: |
+      Write at most one page about why and what. How belongs in the design.
+
+      Read the specs this touches first, in `openspec/specs`. Ask the user only what you cannot
+      find out yourself, and recommend an answer to each question.
+
+      - **Why**: the problem or the opportunity, in one or two sentences.
+      - **What Changes**: what someone can do afterwards that they could not do before. Mark what
+        breaks existing behaviour with **BREAKING**.
+      - **Left out**: what a reader might expect, but this does not do.
+      - **Question**: the riskiest thing we do not know yet. The design has to answer it.
+      - **Capabilities**: which specs are new and which change, by their folder in `openspec/specs`.
+        Name a capability after what the app does, such as `greeting`, not after this change.
+
+      If nothing changes for the people or programs that use the app, write "None" under
+      Capabilities and add `skip_specs: true` to `.openspec.yaml`.
+    requires: []
+
+  - id: design
+    generates: design.md
+    description: How it will work, tried out where that was uncertain
+    template: design.md
+    instruction: |
+      Design by trying. Write a first approach quickly, build the smallest thing that could prove
+      it wrong, then correct the approach. Start with the question in the proposal. Show the user
+      what you built whenever it is something to look at or to use.
+
+      - **Approach**: how it works, by the parts in AGENTS.md. Describe where it ended up, not how
+        it got there.
+      - **Tried**: for each attempt, what was uncertain, what you built and ran, what happened and
+        what that changed. Reading code or documentation counts only if it settles the matter.
+        If nothing was uncertain, say why.
+      - **Decisions**: each choice, why, and what was not chosen. If a choice will bind later
+        changes, record it with `scripts/docs.sh decide <domain> <title>` and link to it.
+        docs/decisions/GEN-002-recorded-decisions.md says which ones do.
+      - **Risks**: what could still go wrong, and how we would notice.
+      - **Open questions**: "None" before you write the tasks. Settle what the user has to decide by
+        asking them, and everything else by trying it.
+
+      Code that you wrote to try something is thrown away, not merged.
+    requires: [proposal]
+
+  - id: specs
+    generates: "specs/**/*.md"
+    description: What the app does, as requirements with examples
+    template: spec.md
+    instruction: |
+      Write down the behaviour that the design settled on, in one file for each capability in the
+      proposal: `specs/<capability>/spec.md`. Finishing the change merges them into
+      `openspec/specs`.
+
+      Describe what people and programs can observe: inputs, results, errors and limits. Leave out
+      names from the code, libraries and steps. If the code could change without anyone noticing,
+      the spec should not have to change.
+
+      - Start a new capability with `## Purpose` and at least 50 characters on what it is for.
+        Leave it out for one that exists.
+      - Group requirements under `## ADDED Requirements`, `## MODIFIED Requirements`,
+        `## REMOVED Requirements` or `## RENAMED Requirements`.
+      - A requirement is `### Requirement: <name>` and one behaviour, with SHALL or MUST, in at
+        most 500 characters.
+      - It has at least one example: `#### Scenario: <name>`, with exactly four `#`, then
+        `- **WHEN** …` and `- **THEN** …`. Use real values.
+      - To modify a requirement, copy all of it from `openspec/specs`, examples included, and edit
+        the copy. Finishing replaces the whole requirement, so anything you leave out is lost.
+      - A removed requirement needs `**Reason**:` and `**Migration**:`.
+      - A renamed one needs ``- FROM: `### Requirement: <old>` `` and ``- TO: `### Requirement: <new>` ``.
+
+      Then run `scripts/docs.sh check`.
+    requires: [design]
+
+  - id: tasks
+    generates: tasks.md
+    description: Steps that each end in something proven
+    template: tasks.md
+    instruction: |
+      Split the work into steps that each leave everything working.
+
+      - Write every task as `- [ ] 1.1 …`, or its progress is not tracked.
+      - Say in each task how it is proven, choosing the first that works from "Prove it, or else
+        test it" in AGENTS.md.
+      - Every example in the specs is covered by a type, a rule or a test. Name which.
+      - Documentation belongs to the task that makes it necessary, not to a last group.
+    requires: [design, specs]
+
+apply:
+  requires: [tasks]
+  tracks: tasks.md
+  instruction: |
+    Do the tasks in order and check off each one after its proof has passed.
+
+    If something turns out differently than designed, stop and correct design.md and the specs
+    first. Ask the user if that changes what they agreed to.

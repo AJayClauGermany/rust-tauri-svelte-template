@@ -1,0 +1,60 @@
+name: repair
+version: 1
+description: "Fix first, then learn from it: report, tasks, retrospective"
+
+artifacts:
+  - id: report
+    generates: report.md
+    description: What is wrong, and how to see it
+    template: report.md
+    instruction: |
+      Describe the problem, not its cause. Take only as long as you need to reproduce it.
+
+      - **What is wrong**: what happens, for whom, and since when if that is known.
+      - **Expected**: the requirement or decision that says otherwise, by name. If there is none,
+        write "Not specified" and what you believe is right.
+      - **Reproduce**: one command that fails because of this problem, and what it prints. Run it
+        before you write it down. If you cannot reproduce it, list what you tried and ask the user.
+    requires: []
+
+  - id: tasks
+    generates: tasks.md
+    description: Reproduce, fix, verify
+    template: tasks.md
+    instruction: |
+      Keep the three groups of the template and make them specific. Fix this problem and nothing
+      else: improvements belong in the retrospective.
+
+      Write every task as `- [ ] 1.1 …`, or its progress is not tracked.
+    requires: [report]
+
+  - id: retrospective
+    generates: retrospective.md
+    description: Why it happened, and what keeps it from happening again
+    template: retrospective.md
+    instruction: |
+      Write this after every task is checked off, never before: until then you do not know the
+      cause. The fix may already be merged by then.
+
+      - **Cause**: the first place that did something wrong, and why it seemed right at the time.
+      - **Why nothing caught it**: the type, rule or test that was missing or too weak.
+      - **What we changed**: choose the first that works from "Prove it, or else test it" in
+        AGENTS.md, and make that change now. Look for the same mistake elsewhere.
+      - **Specs and decisions**: exactly one of these.
+        - "Unchanged": they were right, and the code was not.
+        - "Corrected": they were silent or wrong, and what is right is clear. Remove `skip_specs`
+          from `.openspec.yaml`, and write the correction as
+          `specs/<capability>/spec.md` in the format of the `feature` level.
+        - "To discuss": the design itself is the problem. Explain it to the user. If they agree,
+          run `scripts/docs.sh new feature <name>` and name that change here. If they do not,
+          this is "Unchanged".
+    requires: [tasks]
+
+apply:
+  requires: [tasks]
+  tracks: tasks.md
+  instruction: |
+    Do the tasks in order and check off each one. See the reproduction fail before you fix
+    anything, and see the same command pass afterwards.
+
+    When all are done, write the retrospective.

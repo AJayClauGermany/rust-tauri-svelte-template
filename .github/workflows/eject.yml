@@ -21,6 +21,10 @@ jobs:
       - run: scripts/eject.sh rust
       - run: cargo lint
       - run: cargo nextest run --all-features --profile ci
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: node npm:@fission-ai/openspec npm:archgate
+      - run: scripts/docs.sh check
 
   web:
     runs-on: ubuntu-latest

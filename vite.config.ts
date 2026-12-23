@@ -3,12 +3,18 @@ import { defineConfig } from "vite-plus";
 // Workspace-wide formatting, linting and commit hooks. Build and test settings live in `web/vite.config.ts`.
 export default defineConfig({
   fmt: {
-    ignorePatterns: ["**/bindings.ts", "**/wasm/app_wasm*", "**/.sqlx/**", "pnpm-lock.yaml"],
+    ignorePatterns: [
+      "**/bindings.ts",
+      "**/wasm/app_wasm*",
+      "**/.sqlx/**",
+      "docs/rules.d.ts",
+      "pnpm-lock.yaml",
+    ],
     sortImports: {},
     svelte: true,
   },
   lint: {
-    ignorePatterns: ["**/bindings.ts", "**/wasm/app_wasm*"],
+    ignorePatterns: ["**/bindings.ts", "**/wasm/app_wasm*", "docs/rules.d.ts"],
     // `typeCheck` stays off: it cannot read `.svelte` files, so `svelte-check` does all type checking.
     options: { typeAware: true, denyWarnings: true },
     plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "vitest"],
@@ -83,6 +89,11 @@ export default defineConfig({
           // The linter cannot see the types of imported `.svelte` files; `svelte-check` can.
           "typescript/no-unsafe-assignment": "off",
         },
+      },
+      {
+        files: ["docs/decisions/**"],
+        // archgate rejects rules without the reference.
+        rules: { "typescript/triple-slash-reference": "off" },
       },
       {
         files: ["crates/desktop/e2e/**"],

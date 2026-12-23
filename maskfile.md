@@ -92,6 +92,14 @@ pnpm exec vp check && pnpm structure && pnpm --filter web check
 cargo fmt --check && cargo lint && cargo lint-wasm && cargo shear && cargo deny check
 ```
 
+### check docs
+
+> Check the specs, changes and decisions
+
+```bash
+scripts/docs.sh check
+```
+
 ## test
 
 > Run all tests except the end-to-end tests
@@ -219,6 +227,54 @@ The first run compiles cargo-mutants.
 
 ```bash
 mise exec cargo:cargo-mutants@27.1.0 -- cargo mutants --package app-core
+```
+
+## change
+
+> Document a change, from the idea to the finished specs
+
+[docs/README.md](docs/README.md) explains the levels: `prototype`, `feature` and `repair`.
+
+### change new (level) (name)
+
+> Start a change, such as: mask change new feature dark-mode
+
+```bash
+scripts/docs.sh new "$level" "$name"
+```
+
+### change next (name)
+
+> Say what to do next: which document to write and how, or which tasks are open
+
+```bash
+scripts/docs.sh next "$name"
+```
+
+### change promote (name)
+
+> Turn a prototype into a feature, to build on it
+
+```bash
+scripts/docs.sh promote "$name"
+```
+
+### change finish (name)
+
+> Check a change, merge its specs into openspec/specs and move it to the archive
+
+```bash
+scripts/docs.sh finish "$name"
+```
+
+## decide (domain) (title)
+
+> Record a decision, such as: mask decide architecture "Sync through a server"
+
+The domains are `architecture`, `backend`, `frontend`, `data` and `general`.
+
+```bash
+scripts/docs.sh decide "$domain" "$title"
 ```
 
 ## icons
