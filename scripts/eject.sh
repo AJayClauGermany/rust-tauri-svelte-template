@@ -4,7 +4,8 @@
 #   scripts/eject.sh rust   keep the crates that do not need Tauri
 #   scripts/eject.sh web    keep web/
 #
-# Needs a clean working tree, so `git restore .` undoes it.
+# Needs a clean working tree, so `git restore .` undoes it. One half needs no common commands, so this
+# removes `maskfile.md`, but keeps `mise.toml` for the tools that are left.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,7 +19,12 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
+rm -f ./maskfile.md ./.github/workflows/setup.yml
+sed -i.bak '/maskfile/d; /^mask = /d; /^# What Tauri needs/,/^$/d; /^\[bootstrap/,/^$/d' mise.toml
+
 if [[ "$target" == rust ]]; then
+  # Only the frontend needs more than tools.
+  sed -i.bak 's/"node", "pnpm", "rust"/"rust"/; s/^# These have their versions.*/# Its version is in `rust-toolchain.toml`./; /^# Runs last/,$d' mise.toml
   if [[ "$(git config --get core.hooksPath)" == .vite-hooks/_ ]]; then
     git config --unset core.hooksPath
   fi
@@ -35,6 +41,7 @@ if [[ "$target" == rust ]]; then
   rm -f ./.cargo/config.toml.bak ./rust-toolchain.toml.bak ./Cargo.toml.bak ./deny.toml.bak
   cargo update --workspace # drops the removed crates from Cargo.lock
 else
+  sed -i.bak 's/, "rust"//; s/, `package.json` and `rust-toolchain.toml`/ and `package.json`/; /cargo/d; /^\[tools\]$/,/^$/d' mise.toml
   rm -rf ./crates ./.cargo ./.config ./target ./scripts/sql.sh
   rm -f ./Cargo.toml ./Cargo.lock ./clippy.toml ./deny.toml ./rust-toolchain.toml ./rustfmt.toml
   rm -rf ./.github/drafts
@@ -97,6 +104,6 @@ TS
   pnpm exec vp fmt web
 fi
 
-rm -f ./scripts/eject.sh
+rm -f ./mise.toml.bak ./scripts/eject.sh
 rmdir ./scripts 2>/dev/null || true
 echo "Done. README.md and AGENTS.md still describe the full template; trim them to match."

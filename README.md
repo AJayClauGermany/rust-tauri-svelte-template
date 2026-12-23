@@ -13,41 +13,46 @@ web              SvelteKit single-page app, installable as a PWA
 
 ## Setup
 
-You need [Rust](https://rustup.rs), [cargo-nextest](https://nexte.st), [cargo-deny](https://embarkstudios.github.io/cargo-deny/), [cargo-shear](https://github.com/Boshen/cargo-shear), Node.js 24, [pnpm](https://pnpm.io) and [Tauri's system libraries](https://v2.tauri.app/start/prerequisites/).
+[mise](https://mise.jdx.dev) installs everything, in the versions this project uses. [Install it and activate it in your shell](https://mise.jdx.dev/getting-started.html), then run this in the repository:
 
 ```bash
-pnpm install
+mise trust && mise bootstrap
 ```
+
+On Debian and Ubuntu, that includes [Tauri's system libraries](https://v2.tauri.app/start/prerequisites/), and asks before installing them. Elsewhere, install those yourself first. If you only need the web app, leave them out with `mise bootstrap --skip packages`. If your own mise configuration has a `[bootstrap]` section, this applies it too.
+
+From then on, [Mask](https://github.com/jacobdeichert/mask) runs everything, so there is no need to remember what uses pnpm and what uses Cargo:
 
 ```bash
-pnpm desktop
+mask dev desktop
 ```
 
-`pnpm dev` runs the app in a browser, without Tauri. It needs only Rust, Node.js and pnpm. [AGENTS.md](AGENTS.md) lists the other commands and explains how to add a feature.
+`mask dev` runs the app in a browser, without Tauri. `mask --help` lists all commands, and [maskfile.md](maskfile.md) shows what each one runs. [AGENTS.md](AGENTS.md) explains how to add a feature.
 
 ## Starting a project
 
 1. In `crates/desktop/tauri.conf.json`, set `productName`, `identifier` and the window `title`. Set the page title in `web/src/app.html` and the names in `web/static/manifest.webmanifest`. The contract checks that name, so update it in `contract.ts` too.
-2. Replace `crates/desktop/icon.svg` and run `pnpm --filter desktop icons`. Replace the web icons in `web/static/icons`.
+2. Replace `crates/desktop/icon.svg` and run `mask icons`. Replace the web icons in `web/static/icons`.
 3. Replace the example feature: `greeting.rs` in the core, `greet` in the CLI and its terminal interface, the desktop commands, the WebAssembly functions and `Backend`, `web/src/lib/greeting`, and its mocks and tests.
 4. In `crates/desktop/capabilities/default.json`, narrow the allowed URLs to the servers you call.
-5. The terminal interface (`cargo tui`) is left out of normal builds. To include it, add `default = ["tui"]` to the features in `crates/cli/Cargo.toml`.
+5. The terminal interface (`mask tui`) is left out of normal builds. To include it, add `default = ["tui"]` to the features in `crates/cli/Cargo.toml`.
 6. Data is stored in a JSON file. For SQLite, add `default = ["sqlite"]` to the features in `crates/desktop/Cargo.toml`.
 
 Only need half of it?
 
 ```bash
-scripts/eject.sh rust
+mask eject rust
 ```
 
 ```bash
-scripts/eject.sh web
+mask eject web
 ```
 
-CI runs both on every change, so the split cannot quietly break.
+With one half, there is only one kind of command left, so this also removes `maskfile.md`: use Cargo or pnpm directly. mise still installs the tools. CI runs both on every change, so the split cannot quietly break.
 
 ## What is included
 
+- **One set of commands:** Mask runs every task, for the frontend, Rust or both. mise pins the tools and sets up a new computer.
 - **Rust:** Clippy with `pedantic`, `nursery`, `cargo` and selected `restriction` lints, cargo-nextest, and cargo-deny for vulnerabilities and licences.
 - **Web:** Vite+ for building, testing, formatting, strict type-aware linting and commit hooks. Svelte 5, SvelteKit, TypeScript 7, Tailwind 4, the shadcn-svelte registry without any components, and Effect 4 with its own diagnostics.
 - **Same app everywhere:** one Rust core, through Tauri on the desktop and as WebAssembly on the web. Storage, HTTP and notifications are services with an implementation for each. One contract tests both.

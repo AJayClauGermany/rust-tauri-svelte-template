@@ -1,6 +1,6 @@
 # Working in this repository
 
-Rust core, Tauri desktop shell and Svelte frontend. The frontend runs unchanged as a desktop app and as an installable web app. Both use the same Rust core: through Tauri on the desktop, and as WebAssembly in the browser. `scripts/eject.sh` can still reduce the template to Rust or to web.
+Rust core, Tauri desktop shell and Svelte frontend. The frontend runs unchanged as a desktop app and as an installable web app. Both use the same Rust core: through Tauri on the desktop, and as WebAssembly in the browser. `mask eject` can still reduce the template to Rust or to web.
 
 ## Where code goes
 
@@ -26,13 +26,13 @@ Rust core, Tauri desktop shell and Svelte frontend. The frontend runs unchanged 
 
 Everything else, including components, uses these services. Never check for Tauri.
 
-`contract.ts` describes how every platform must behave. The same checks run in a browser (`pnpm e2e`) and in the real desktop app (`pnpm e2e:desktop`). To add a capability, add it to `platform.ts`, implement it twice (type errors show where) and add a check to the contract.
+`contract.ts` describes how every platform must behave. The same checks run in a browser (`mask e2e web`) and in the real desktop app (`mask e2e desktop`). To add a capability, add it to `platform.ts`, implement it twice (type errors show where) and add a check to the contract.
 
 ## Adding a backend feature
 
 1. Write the logic in `crates/core`. Make invalid values impossible to create, like `Name` in `greeting.rs`, so that only parsing can fail. Types that reach the frontend copy the derives of `Greeting`. Error enums also derive `thiserror::Error` and use `#[serde(tag = "_tag")]`, which makes them Effect errors in TypeScript.
 2. Expose it twice, in one line each: as a command in `crates/desktop/src/commands.rs`, registered in `ipc()` in `lib.rs`, and as a function in `crates/wasm/src/lib.rs`.
-3. Run `pnpm bindings` to regenerate the TypeScript types. Never edit them.
+3. Run `mask bindings` to regenerate the TypeScript types. Never edit them.
 4. Add the method to `platform/backend.ts`, then to `backend.ts` in `platform/tauri` and `platform/web`. Type checking fails if either disagrees with Rust.
 5. Add a check to `contract.ts` if the feature uses a new kind of input or output.
 
@@ -58,28 +58,28 @@ Tests describe behaviour through the public interface, so that rewriting the ins
 | No unused crates                                                     | cargo-shear                 | `Cargo.toml` of the crate       |
 | No unchecked SQL, and no files or threads in the core                | Clippy                      | `clippy.toml`, also in the core |
 
-`pnpm check` runs all of them. `pnpm exec fallow guard <file>` shows which boundaries apply to a file before you edit it.
+`mask check` runs all of them. `pnpm exec fallow guard <file>` shows which boundaries apply to a file before you edit it.
 
-To see whether tests would notice a mistake, `cargo mutants -p app-core` makes small mistakes on purpose and lists the ones that no test caught. Run it after larger changes to the core, not every time.
+To see whether tests would notice a mistake, `mask mutants` makes small mistakes on purpose and lists the ones that no test caught. Run it after larger changes to the core, not every time.
 
 ## Changing SQL
 
-Use `sqlx::query!` and its relatives. After changing a query or a migration, run `scripts/sql.sh` (needs `sqlx-cli`) and commit `crates/storage/.sqlx`. Until then, a changed query does not compile.
+Use `sqlx::query!` and its relatives. After changing a query or a migration, run `mask sql` and commit `crates/storage/.sqlx`. Until then, a changed query does not compile.
 
 ## Finding what is slow
 
 Measure before optimising, and never assert durations in tests. These run by themselves during development:
 
-- The browser's console, and `pnpm look`, warn about clicks and key presses that take over 200 ms, and say where the time went.
+- The browser's console, and `mask look`, warn about clicks and key presses that take over 200 ms, and say where the time went.
 - With the `sqlite` feature, the desktop app logs SQL that takes over a second.
 
 To look closer:
 
 | Question                         | How                                                                                                                            |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| How long does each command take? | `RUST_LOG=tauri::ipc=trace pnpm desktop`                                                                                       |
+| How long does each command take? | `RUST_LOG=tauri::ipc=trace mask dev desktop`                                                                                   |
 | How long does a function take?   | Add `#[tracing::instrument]` and set `RUST_LOG=debug`. In browsers, it appears under Timings in the Performance panel.         |
-| What is slow in the frontend?    | Record it in the browser's Performance panel, during `pnpm dev`                                                                |
+| What is slow in the frontend?    | Record it in the browser's Performance panel, during `mask dev`                                                                |
 | What is slow in the CLI?         | `cargo build --profile profiling`, then `samply record target/profiling/app greet Ada`                                         |
 | What is slow in the desktop app? | `pnpm --filter desktop exec tauri build --no-bundle -- --profile profiling`, then `samply record target/profiling/app-desktop` |
 
@@ -101,28 +101,33 @@ Prefer the recommendations of [blessed.rs](https://blessed.rs/crates). These wer
 
 ## Commands
 
+`mise.toml` pins the tools and `mise bootstrap` installs them. `maskfile.md` holds the commands, which work the same for the frontend and for Rust. `mask --help` lists them. If a tool or `mask` is not found, mise is not active in that shell: use `mise exec -- mask check`.
+
 You only need the tools for the part you work on.
 
-| Working on | Needs                       | Check                                                                                   | Test                                                      |
-| ---------- | --------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Frontend   | Node.js and Rust, not Tauri | `pnpm exec vp check && pnpm structure && pnpm --filter web check`                       | `pnpm --filter web test` and `pnpm e2e`                   |
-| Rust       | Rust                        | `cargo fmt --check && cargo lint && cargo lint-wasm && cargo shear && cargo deny check` | `cargo nextest run --all-features` and `cargo test --doc` |
-| Desktop    | Both, and Tauri             | `pnpm check`                                                                            | `pnpm test` and `pnpm e2e:desktop`                        |
+| Working on | Needs                       | Check             | Test                               |
+| ---------- | --------------------------- | ----------------- | ---------------------------------- |
+| Frontend   | Node.js and Rust, not Tauri | `mask check web`  | `mask test web` and `mask e2e web` |
+| Rust       | Rust                        | `mask check rust` | `mask test rust`                   |
+| Desktop    | Both, and Tauri             | `mask check`      | `mask test` and `mask e2e desktop` |
 
-- `pnpm check` and `pnpm test` cover all three. `pnpm fix` formats and auto-fixes. Run them before calling a change done.
-- `pnpm dev` serves the frontend at http://localhost:5173 and rebuilds the Rust core when it changes. Tests and builds also build it first. `pnpm desktop` runs the desktop app; add `--features sqlite` for SQLite.
-- `cargo run -- greet Ada` runs the CLI. `cargo tui` opens the terminal interface.
-- `pnpm e2e` needs a browser once: `pnpm --filter web exec playwright install --no-shell chromium`.
-- `pnpm e2e:desktop` works on Linux with `webkitgtk-webdriver` installed (`webkit2gtk-driver` before Ubuntu 26.04) and skips itself elsewhere. Without a display, use `xvfb-run -a pnpm e2e:desktop`.
+- `mask check` and `mask test` cover all three. `mask fix` formats and auto-fixes. Run them before calling a change done.
+- `mask dev` serves the frontend at http://localhost:5173 and rebuilds the Rust core when it changes. Tests and builds also build it first. `mask dev desktop` runs the desktop app; add `--sqlite` for SQLite.
+- `mask cli "greet Ada"` runs the CLI. `mask tui` opens the terminal interface.
+- `mask e2e desktop` works on Linux with `webkitgtk-webdriver` installed (`webkit2gtk-driver` before Ubuntu 26.04) and skips itself elsewhere. Without a display, it uses `xvfb-run`.
+
+To add a command, make it work with pnpm or Cargo alone, then call that from `maskfile.md`. Mask only finds the file from the root of the repository, and takes a fixed number of arguments, so call pnpm or Cargo directly to pass others. CI also calls them directly, because Mask reports success for a command that was killed, for example because memory ran out. Only the Setup workflow uses Mask, to prove that it works.
+
+To upgrade a tool, change its version in `mise.toml`, or in `.node-version`, `package.json` or `rust-toolchain.toml`. `mask sql` and `mask mutants` pin theirs in `maskfile.md`, since few people need them.
 
 ## Seeing the frontend
 
-`pnpm look "/some/path"` saves screenshots to `web/.screenshots/`, on desktop and phone, in light and dark, and fails if the page logs an error. Look at them after every visual change. Names after the path are buttons to click first.
+`mask look "/some/path"` saves screenshots to `web/.screenshots/`, on desktop and phone, in light and dark, and fails if the page logs an error. Look at them after every visual change. A name after the path is a button to click first; for several, use `pnpm look`.
 
 Add `?mock=<name>` to switch on a scenario from `web/src/lib/mocks`, for states that are hard to reach. Only the mocked part changes; the rest keeps working. Component tests use the same scenarios.
 
 ```bash
-pnpm look "/?mock=greet-fails" Greet
+mask look "/?mock=greet-fails" Greet
 ```
 
 ## The terminal interface
