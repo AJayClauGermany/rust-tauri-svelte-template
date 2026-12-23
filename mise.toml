@@ -9,18 +9,26 @@ idiomatic_version_file_enable_tools = ["node", "pnpm", "rust"]
 cargo.binstall_native = true
 
 [env]
-# Keeps the tools for documentation from reporting how they are used.
+# Keeps these tools from reporting how they are used.
 OPENSPEC_TELEMETRY = "0"
 ARCHGATE_TELEMETRY = "0"
+VARLOCK_TELEMETRY_DISABLED = "1"
 
 [tools]
 mask = "0.11.7"
 cargo-deny = "0.22.3"
 cargo-nextest = "0.9.154"
 "cargo:cargo-shear" = "1.14.1"
+# The sandbox for agents, which has no version for Windows.
+"github:fencesandbox/fence" = { version = "0.1.70", os = ["linux", "macos"] }
+"github:dmno-dev/varlock" = { version = "1.26.0", version_prefix = "varlock@" }
 
-# What Tauri needs on Debian and Ubuntu. Skipped on systems without apt.
+# System libraries, on Debian and Ubuntu. Skipped on systems without apt.
 [bootstrap.packages]
+# What the sandbox needs
+"apt:bubblewrap" = "latest"
+"apt:socat" = "latest"
+# What Tauri needs
 "apt:build-essential" = "latest"
 "apt:libayatana-appindicator3-dev" = "latest"
 "apt:librsvg2-dev" = "latest"

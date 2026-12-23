@@ -1,0 +1,78 @@
+// What agents may do on your computer. `mask agent claude` starts one with these limits.
+// See https://fencesandbox.com. Agents cannot change this file: edit it yourself.
+{
+  // Agents, package registries and GitHub, but no reading of SSH keys. It also lists forbidden commands,
+  // such as `git push`, but does not stop agents from running most of them. Missing logins do.
+  "extends": "code",
+  "network": {
+    "allowedDomains": [
+      // Signing in with a subscription instead of an API key
+      "claude.ai",
+      "claude.com",
+      "platform.claude.com",
+      "chatgpt.com",
+      "auth.openai.com",
+      "accounts.google.com",
+      "antigravity.google",
+      "aicode.googleapis.com",
+      "cloudcode-pa.googleapis.com",
+      "daily-cloudcode-pa.googleapis.com",
+      "oauth2.googleapis.com",
+      "www.googleapis.com",
+
+      // Documentation. AGENTS.md says where to start reading.
+      "blessed.rs",
+      "code.claude.com",
+      "developer.mozilla.org",
+      "doc.rust-lang.org",
+      "docs.rs",
+      "effect.website",
+      "fencesandbox.com",
+      "mise.jdx.dev",
+      "openspec.dev",
+      "playwright.dev",
+      "shadcn-svelte.com",
+      "svelte.dev",
+      "*.svelte.dev",
+      "tailwindcss.com",
+      "tauri.app",
+      "*.tauri.app",
+      "varlock.dev",
+      "viteplus.dev",
+      "vite.dev",
+      "vitest.dev",
+
+      // Toolchains and browsers for tests
+      "static.rust-lang.org",
+      "cdn.playwright.dev",
+    ],
+  },
+  "filesystem": {
+    // Where pnpm keeps packages on macOS. The template has the place on Linux.
+    "allowWrite": ["~/Library/pnpm/**", "~/Library/Caches/pnpm/**"],
+    "denyRead": [
+      "**/.env.local",
+      "~/.config/gh/**",
+      "~/.config/varlock/local-encrypt/**",
+      "~/.npmrc",
+    ],
+    "denyWrite": [
+      // What starts the sandbox, or runs outside of it without being asked to. Linux can only protect
+      // files that exist, so `scripts/agent.sh` creates those that may be missing.
+      "fence.jsonc",
+      ".env",
+      ".env.local",
+      ".env.schema",
+      ".vite-hooks/**",
+      "maskfile.md",
+      "mise.toml",
+      "scripts/agent.sh",
+      "scripts/env.sh",
+      "~/.config/fence/**",
+      "~/.config/git/**",
+      "~/.config/mise/**",
+      "~/.config/varlock/**",
+      "~/.local/share/mise/**",
+    ],
+  },
+}

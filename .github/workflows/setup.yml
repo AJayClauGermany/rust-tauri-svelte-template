@@ -1,8 +1,8 @@
 name: Setup
 
 # Proves that `mise.toml` sets up a new computer, and that the commands in `maskfile.md` work there.
-# The other workflows call the tools directly: Mask reports success for a command that was killed,
-# for example because memory ran out.
+# Except for Eject, the other workflows call the tools directly: Mask reports success for a command
+# that was killed, for example because memory ran out.
 on:
   push:
     branches: [main]
@@ -27,3 +27,6 @@ jobs:
       - run: mask check
       - run: mask test
       - run: mask sql --check
+      # Ubuntu forbids the private networks that the sandbox needs, unless told otherwise.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: mask sandbox

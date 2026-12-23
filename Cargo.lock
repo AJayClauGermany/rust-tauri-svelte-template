@@ -138,6 +138,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "app-env"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "app-storage"
 version = "0.1.0"
 dependencies = [

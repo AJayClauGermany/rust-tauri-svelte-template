@@ -4,7 +4,7 @@ One command for each task, whether it needs pnpm, Cargo or both. [Mask](https://
 
 Some commands take a part, such as `mask check web`. Without one, they cover everything, except that `mask dev` uses the browser.
 
-These commands only call others. Anything longer than a few lines belongs in `scripts/`, and anything the frontend or Rust needs on its own in `package.json` or `.cargo/config.toml`, because `mask eject` removes this file.
+These commands only call others. Anything longer than a few lines belongs in `scripts/`, and anything the frontend or Rust needs on its own in `package.json` or `.cargo/config.toml`, so that it also works without Mask.
 
 ## setup
 
@@ -21,7 +21,7 @@ mise bootstrap
 > Run the app in a browser, at http://localhost:5173
 
 ```bash
-pnpm dev
+scripts/env.sh run pnpm dev
 ```
 
 ### dev desktop
@@ -36,9 +36,9 @@ pnpm dev
 
 ```bash
 if [[ "${sqlite:-}" == true ]]; then
-  pnpm desktop --features sqlite
+  scripts/env.sh run pnpm desktop --features sqlite
 else
-  pnpm desktop
+  scripts/env.sh run pnpm desktop
 fi
 ```
 
@@ -49,7 +49,7 @@ fi
 Mask accepts no lists, so quote everything together.
 
 ```bash
-eval "cargo run --quiet -- $arguments"
+eval "scripts/env.sh run cargo run --quiet -- $arguments"
 ```
 
 ## tui
@@ -57,7 +57,35 @@ eval "cargo run --quiet -- $arguments"
 > Run the terminal interface
 
 ```bash
-cargo tui
+scripts/env.sh run cargo tui
+```
+
+## env
+
+> Say which environment variables are missing or wrong
+
+`.env.schema` describes them. Your own values belong in `.env.local`.
+
+```bash
+scripts/env.sh show
+```
+
+## agent (command)
+
+> Run an agent in the sandbox, such as: mask agent "claude --resume"
+
+`fence.jsonc` says what it may do. Works with any agent or command.
+
+```bash
+eval "scripts/agent.sh $command"
+```
+
+## sandbox
+
+> Check that the sandbox for agents works on this computer
+
+```bash
+scripts/agent.sh --check
 ```
 
 ## fix
@@ -73,7 +101,7 @@ pnpm fix
 > Check formatting, lints, types, architecture and dependencies
 
 ```bash
-pnpm check
+pnpm check && scripts/env.sh check
 ```
 
 ### check web
@@ -196,10 +224,10 @@ pnpm look "${page:-/}" ${button:+"$button"}
 
 ## bindings
 
-> Regenerate the TypeScript types after changing Rust types or commands
+> Regenerate the types after changing Rust types, commands or .env.schema
 
 ```bash
-pnpm bindings
+pnpm bindings && scripts/env.sh generate
 ```
 
 ## sql
@@ -289,7 +317,7 @@ pnpm --filter desktop icons
 
 > Reduce the template to one half
 
-Needs a clean working tree, so `git restore .` undoes it. One half needs no common commands, so this also removes `maskfile.md`: use Cargo or pnpm directly.
+Needs a clean working tree, so `git restore .` undoes it. Commands that only the other half needs are removed, and the rest keep working.
 
 ### eject rust
 
