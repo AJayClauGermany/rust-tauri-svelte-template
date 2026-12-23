@@ -11,6 +11,8 @@ target/
 coverage/
 .fallow/
 mutants.out*/
+# archgate writes its types next to `docs/decisions` too, where they are committed for the linter.
+/.archgate/rules.d.ts
 
 # Local environment
 .env

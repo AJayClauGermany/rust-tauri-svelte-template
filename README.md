@@ -9,6 +9,9 @@ crates/storage   key-value storage, as a JSON file or SQLite
 crates/desktop   Tauri shell around the core
 crates/wasm      the core as WebAssembly, for the browser
 web              SvelteKit single-page app, installable as a PWA
+openspec         what the app does, and the changes in progress
+docs             how documentation works, and why things are built this way
+skill-library    skills for agents, to pick from. Inactive until copied
 ```
 
 ## Setup
@@ -33,7 +36,7 @@ mask dev desktop
 
 1. In `crates/desktop/tauri.conf.json`, set `productName`, `identifier` and the window `title`. Set the page title in `web/src/app.html` and the names in `web/static/manifest.webmanifest`. The contract checks that name, so update it in `contract.ts` too.
 2. Replace `crates/desktop/icon.svg` and run `mask icons`. Replace the web icons in `web/static/icons`.
-3. Replace the example feature: `greeting.rs` in the core, `greet` in the CLI and its terminal interface, the desktop commands, the WebAssembly functions and `Backend`, `web/src/lib/greeting`, and its mocks and tests.
+3. Replace the example feature: `greeting.rs` in the core, `greet` in the CLI and its terminal interface, the desktop commands, the WebAssembly functions and `Backend`, `web/src/lib/greeting`, its mocks and tests, and its spec in `openspec/specs/greeting`.
 4. In `crates/desktop/capabilities/default.json`, narrow the allowed URLs to the servers you call.
 5. The terminal interface (`mask tui`) is left out of normal builds. To include it, add `default = ["tui"]` to the features in `crates/cli/Cargo.toml`.
 6. Data is stored in a JSON file. For SQLite, add `default = ["sqlite"]` to the features in `crates/desktop/Cargo.toml`.
@@ -57,6 +60,7 @@ With one half, there is only one kind of command left, so this also removes `mas
 - **Web:** Vite+ for building, testing, formatting, strict type-aware linting and commit hooks. Svelte 5, SvelteKit, TypeScript 7, Tailwind 4, the shadcn-svelte registry without any components, and Effect 4 with its own diagnostics.
 - **Same app everywhere:** one Rust core, through Tauri on the desktop and as WebAssembly on the web. Storage, HTTP and notifications are services with an implementation for each. One contract tests both.
 - **Architecture as rules:** Fallow finds unused code, copies and forbidden imports in the frontend. cargo-deny and cargo-shear do the same for crates. [AGENTS.md](AGENTS.md) explains when to use a type, a rule or a test.
+- **Documentation that keeps up:** each change is a prototype, a feature or a repair, with just the documents that it needs. OpenSpec turns them into specs, and archgate checks them. [docs/README.md](docs/README.md) explains how.
 - **Slowness shows itself:** slow interactions and SQL are logged during development, and a profiling build works with samply.
 - **No drift:** the TypeScript types come from the Rust types, with tauri-specta for the desktop and tsify for the web. SQL is checked against the migrations while compiling. Clippy keeps anything browsers lack out of the core.
 - **Tests at every level:** cargo-nextest for Rust, Playwright for the web app without Tauri, and WebDriver for the real desktop app.

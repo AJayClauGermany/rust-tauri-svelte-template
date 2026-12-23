@@ -1,0 +1,48 @@
+name: prototype
+version: 1
+description: "Try an idea quickly: proposal, tasks"
+
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: What to try, and what it should teach us
+    template: proposal.md
+    instruction: |
+      Write at most one page. A prototype answers a question, so the question matters most.
+      Ask the user only what you cannot find out yourself, then continue.
+
+      - **Why**: the problem or the opportunity, in one or two sentences.
+      - **What Changes**: what someone can do afterwards that they could not do before.
+      - **Left out**: what a reader might expect, but this does not do.
+      - **Question**: what we want to learn, and which answer would make us keep or drop it.
+
+      A prototype has no specs. If other work will depend on this behaviour, make the change a
+      feature instead.
+    requires: []
+
+  - id: tasks
+    generates: tasks.md
+    description: The shortest way to an answer
+    template: tasks.md
+    instruction: |
+      List the fewest tasks that answer the question in the proposal. Leave out polish.
+
+      Write every task as `- [ ] 1.1 …`, or its progress is not tracked. Say in each task how to
+      see that it works.
+
+      Keep the last group of the template. Its result has to start with "Kept" or "Dropped".
+    requires: [proposal]
+
+apply:
+  requires: [tasks]
+  tracks: tasks.md
+  instruction: |
+    Do the tasks in order and check off each one. Show the user something that runs as early as
+    possible. Let the user decide whether to keep it, then add this to the end of proposal.md:
+
+    ## Result
+
+    Kept, or Dropped. What the answer to the question was.
+
+    If it was dropped, remove its code. If other work will depend on it, run
+    `scripts/docs.sh promote <name>` instead of finishing it.

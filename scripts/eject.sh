@@ -23,6 +23,9 @@ rm -f ./maskfile.md ./.github/workflows/setup.yml
 sed -i.bak '/maskfile/d; /^mask = /d; /^# What Tauri needs/,/^$/d; /^\[bootstrap/,/^$/d' mise.toml
 
 if [[ "$target" == rust ]]; then
+  node="$(cat .node-version)"
+  openspec="$(sed -n 's/.*"@fission-ai\/openspec": "\(.*\)".*/\1/p' package.json)"
+  archgate="$(sed -n 's/.*"archgate": "\(.*\)".*/\1/p' package.json)"
   # Only the frontend needs more than tools.
   sed -i.bak 's/"node", "pnpm", "rust"/"rust"/; s/^# These have their versions.*/# Its version is in `rust-toolchain.toml`./; /^# Runs last/,$d' mise.toml
   if [[ "$(git config --get core.hooksPath)" == .vite-hooks/_ ]]; then
@@ -32,6 +35,12 @@ if [[ "$target" == rust ]]; then
   rm -f ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./vite.config.ts ./.node-version ./.fallowrc.jsonc
   rm -rf ./.github/drafts
   rm -f ./.github/workflows/web.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
+  # Without `package.json`, mise installs what `scripts/docs.sh` needs.
+  sed -i.bak "s|^\[tools\]|&\nnode = \"$node\"\n\"npm:@fission-ai/openspec\" = \"$openspec\"\n\"npm:archgate\" = \"$archgate\"|" mise.toml
+  sed -i.bak '/setup-vp/,/cache: true/d; s|vp run docs:check|scripts/docs.sh check|; s|^\( *\)# Installs.*|\1- uses: jdx/mise-action@v5\n\1  with:\n\1    install_args: node npm:@fission-ai/openspec npm:archgate|' .github/workflows/docs.yml
+  rm -f ./docs/tsconfig.json ./.github/workflows/docs.yml.bak
+  # These are about how the frontend and the core fit together.
+  rm -f ./docs/decisions/ARCH-*.md
   # Nothing runs in a browser any more.
   rm -f ./crates/core/clippy.toml
   sed -i.bak '/wasm/d; /browser/d; /WebAssembly/d' .cargo/config.toml rust-toolchain.toml
@@ -43,6 +52,7 @@ if [[ "$target" == rust ]]; then
 else
   sed -i.bak 's/, "rust"//; s/, `package.json` and `rust-toolchain.toml`/ and `package.json`/; /cargo/d; /^\[tools\]$/,/^$/d' mise.toml
   rm -rf ./crates ./.cargo ./.config ./target ./scripts/sql.sh
+  rm -f ./docs/decisions/ARCH-001-*
   rm -f ./Cargo.toml ./Cargo.lock ./clippy.toml ./deny.toml ./rust-toolchain.toml ./rustfmt.toml
   rm -rf ./.github/drafts
   rm -f ./.github/workflows/rust.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml

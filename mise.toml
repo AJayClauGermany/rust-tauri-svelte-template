@@ -8,6 +8,11 @@ idiomatic_version_file_enable_tools = ["node", "pnpm", "rust"]
 # Downloads cargo-shear instead of compiling it.
 cargo.binstall_native = true
 
+[env]
+# Keeps the tools for documentation from reporting how they are used.
+OPENSPEC_TELEMETRY = "0"
+ARCHGATE_TELEMETRY = "0"
+
 [tools]
 mask = "0.11.7"
 cargo-deny = "0.22.3"
