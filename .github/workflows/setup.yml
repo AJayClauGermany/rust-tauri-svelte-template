@@ -27,3 +27,6 @@ jobs:
       - run: mask check
       - run: mask test
       - run: mask sql --check
+      # Ubuntu forbids the private networks that the sandbox needs, unless told otherwise.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: mask sandbox

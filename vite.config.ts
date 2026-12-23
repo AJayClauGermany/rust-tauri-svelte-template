@@ -7,6 +7,7 @@ export default defineConfig({
       "**/bindings.ts",
       "**/wasm/app_wasm*",
       "**/.sqlx/**",
+      "web/src/lib/platform/env.ts",
       "docs/rules.d.ts",
       "pnpm-lock.yaml",
     ],
@@ -14,7 +15,12 @@ export default defineConfig({
     svelte: true,
   },
   lint: {
-    ignorePatterns: ["**/bindings.ts", "**/wasm/app_wasm*", "docs/rules.d.ts"],
+    ignorePatterns: [
+      "**/bindings.ts",
+      "**/wasm/app_wasm*",
+      "docs/rules.d.ts",
+      "web/src/lib/platform/env.ts",
+    ],
     // `typeCheck` stays off: it cannot read `.svelte` files, so `svelte-check` does all type checking.
     options: { typeAware: true, denyWarnings: true },
     plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "vitest"],

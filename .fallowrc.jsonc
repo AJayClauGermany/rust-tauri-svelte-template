@@ -7,6 +7,8 @@
   "ignoreFindings": [
     // Used by the shadcn-svelte components that you add, and so is `tailwind-variants`.
     "web/src/lib/utils.ts",
+    // Generated from `.env.schema`, whether used or not.
+    "web/src/lib/platform/env.ts",
   ],
   // Generated for every command, whether used or not.
   "ignoreExports": [{ "file": "web/src/lib/platform/tauri/bindings.ts", "exports": ["*"] }],

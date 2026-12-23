@@ -20,7 +20,11 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 
 rm -f ./maskfile.md ./.github/workflows/setup.yml
-sed -i.bak '/maskfile/d; /^mask = /d; /^# What Tauri needs/,/^$/d; /^\[bootstrap/,/^$/d' mise.toml
+sed -i.bak '/maskfile/d; /^mask = /d; /^# What Tauri needs/,/^$/{/./d;}' mise.toml
+sed -i.bak '/"maskfile.md",/d; s|mask agent|scripts/agent.sh|' fence.jsonc
+sed -i.bak 's|mask env|scripts/env.sh show|' .env.schema
+sed -i.bak 's|mask env|scripts/env.sh show|; s|mask bindings|scripts/env.sh generate|' scripts/env.sh
+sed -i.bak 's/ maskfile.md//' scripts/agent-check.sh
 
 if [[ "$target" == rust ]]; then
   node="$(cat .node-version)"
@@ -45,12 +49,16 @@ if [[ "$target" == rust ]]; then
   rm -f ./crates/core/clippy.toml
   sed -i.bak '/wasm/d; /browser/d; /WebAssembly/d' .cargo/config.toml rust-toolchain.toml
   sed -i.bak '/^# For the browser/,$d' Cargo.toml
+  # Nor does TypeScript read environment variables.
+  sed -i.bak '/effect-plugin/d; /@generateEffectConfig/d' .env.schema
+  sed -i.bak '/\.vite-hooks/d' fence.jsonc
   # Neither does Tauri exist to be kept out of the other crates.
   sed -i.bak '/^# Which crates may depend/,/^\]$/d' deny.toml
   rm -f ./.cargo/config.toml.bak ./rust-toolchain.toml.bak ./Cargo.toml.bak ./deny.toml.bak
   cargo update --workspace # drops the removed crates from Cargo.lock
 else
-  sed -i.bak 's/, "rust"//; s/, `package.json` and `rust-toolchain.toml`/ and `package.json`/; /cargo/d; /^\[tools\]$/,/^$/d' mise.toml
+  sed -i.bak 's/, "rust"//; s/, `package.json` and `rust-toolchain.toml`/ and `package.json`/; /cargo/d' mise.toml
+  sed -i.bak '/@generateRustEnv/d' .env.schema
   rm -rf ./crates ./.cargo ./.config ./target ./scripts/sql.sh
   rm -f ./docs/decisions/ARCH-001-*
   rm -f ./Cargo.toml ./Cargo.lock ./clippy.toml ./deny.toml ./rust-toolchain.toml ./rustfmt.toml
@@ -114,6 +122,5 @@ TS
   pnpm exec vp fmt web
 fi
 
-rm -f ./mise.toml.bak ./scripts/eject.sh
-rmdir ./scripts 2>/dev/null || true
+rm -f ./mise.toml.bak ./fence.jsonc.bak ./.env.schema.bak ./scripts/agent-check.sh.bak ./scripts/env.sh.bak ./scripts/eject.sh
 echo "Done. README.md and AGENTS.md still describe the full template; trim them to match."

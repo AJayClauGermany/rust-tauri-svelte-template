@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "vp config --no-agent",
+    "prepare": "node -e \"process.env.FENCE_SANDBOX || require('node:child_process').execSync('vp config --no-agent', { stdio: 'inherit' })\"",
     "dev": "vp run --filter web dev",
     "desktop": "vp run --filter desktop dev",
     "bindings": "cargo wasm && vp run --filter desktop bindings",

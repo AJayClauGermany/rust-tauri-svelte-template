@@ -10,6 +10,7 @@ Rust core, Tauri desktop shell and Svelte frontend. The frontend runs unchanged 
 | `crates/cli`     | Argument parsing and output, plus a terminal interface with the `tui` feature. Quickest way to run core logic | Contain logic                                                       |
 | `crates/storage` | Key-value storage: a JSON file, or SQLite with the `sqlite` feature                                           | Depend on Tauri                                                     |
 | `crates/desktop` | Tauri setup and one-line commands                                                                             | Contain logic                                                       |
+| `crates/env`     | Environment variables as a Rust type, generated from `.env.schema`                                            | Be edited by hand, or used by the core                              |
 | `crates/wasm`    | `app-core` for the browser: one-line functions, and the program behind `cargo wasm`                           | Contain logic                                                       |
 | `web`            | SvelteKit single-page app, using Effect and Tailwind                                                          | Import `@tauri-apps/*` outside `platform/`                          |
 
@@ -88,6 +89,29 @@ To see whether tests would notice a mistake, `mask mutants` makes small mistakes
 
 Use `sqlx::query!` and its relatives. After changing a query or a migration, run `mask sql` and commit `crates/storage/.sqlx`. Until then, a changed query does not compile.
 
+## Environment variables
+
+`.env.schema` lists every variable, with its type, and is the only place to add one. Never write a value of a secret there, or anywhere else in the repository.
+
+1. Add it to `.env.schema` with a comment that says what it is for. It is a required secret unless marked `@public` or `@optional`. Give it a [type](https://varlock.dev/reference/data-types/), such as `@type=url` or `@type=enum(a, b)`.
+2. Run `mask bindings` to generate `crates/env` for Rust and `platform/env.ts` for TypeScript, where secrets are `Redacted`. `mask check` fails if that was forgotten.
+3. People put their values in `.env.local`. `mask env` says which are missing or wrong. `mask dev`, `mask cli` and `mask tui` check first, then pass the values on.
+
+- Rust gets an enum as a `String`. Parse it into a Rust enum where it enters, like `Name`.
+- The desktop and web app that people install have no environment variables, and cannot keep a secret. The browser only sees variables whose names start with `VITE_`, as they were when it was built.
+- An agent can use a secret without seeing it if the schema says where it belongs, such as `@proxy(domain="api.example.com")`. The agent gets a placeholder, and varlock replaces it on the way to that domain. Every required value must be set for this. It has no effect for domains that `fence.jsonc` or its template already allow, such as `api.github.com`.
+
+## In the sandbox
+
+`mask agent claude` runs an agent with the limits in `fence.jsonc`. It works the same with `codex`, `opencode`, `pi` and any other command. If `FENCE_SANDBOX` is set, you are in it:
+
+- Only some websites are reachable. Where to start reading: `/llms.txt` at svelte.dev, tauri.app, viteplus.dev, shadcn-svelte.com, mise.jdx.dev and varlock.dev, and `https://docs.rs/<crate>`. If you need another, ask the user to add it to `fence.jsonc`.
+- These cannot be changed: `fence.jsonc`, `.env*`, `maskfile.md`, `mise.toml`, `scripts/agent.sh`, `scripts/env.sh` and Git's configuration and hooks. Show the user the change you want instead.
+- `git push`, publishing and changes on GitHub are blocked. Commit, and leave the rest to the user.
+- Values of secrets are hidden. Read `.env.schema`, and ask the user to run `mask env`.
+
+Do not work around a limit. Say what was blocked and why you need it.
+
 ## Finding what is slow
 
 Measure before optimising, and never assert durations in tests. These run by themselves during development:
@@ -136,6 +160,7 @@ You only need the tools for the part you work on.
 
 - `mask check` and `mask test` cover all three. `mask fix` formats and auto-fixes. Run them before calling a change done.
 - `mask dev` serves the frontend at http://localhost:5173 and rebuilds the Rust core when it changes. Tests and builds also build it first. `mask dev desktop` runs the desktop app; add `--sqlite` for SQLite.
+- `mask agent "claude --resume"` runs an agent in the sandbox. `mask sandbox` checks that the sandbox works.
 - `mask cli "greet Ada"` runs the CLI. `mask tui` opens the terminal interface.
 - `mask e2e desktop` works on Linux with `webkitgtk-webdriver` installed (`webkit2gtk-driver` before Ubuntu 26.04) and skips itself elsewhere. Without a display, it uses `xvfb-run`.
 
