@@ -64,7 +64,7 @@ pnpm --silent slow
 
 ## inspect (command)
 
-> See and control the desktop app, such as: mask inspect "webview-screenshot --file app.png"
+> See and control the desktop app, such as: mask inspect "webview-screenshot --file .logs/app.jpg"
 
 Optional. Needs `mask dev desktop --inspect`, and `mask inspect "driver-session start"` first. `mask inspect help` lists the commands. The first run downloads [the tool](https://github.com/hypothesi/mcp-server-tauri).
 

@@ -139,7 +139,7 @@ These are optional. Nothing of them is installed or running until you use it:
 | Find what makes a page slow, or uses memory, in a browser | `mask browser start`, see below                                          |
 | Get a second opinion on a Svelte component                | `mask review web/src/lib/greeting/Greeter.svelte`                        |
 
-`mask inspect` also takes `"webview-screenshot --file app.png"`, `"webview-dom-snapshot --type accessibility"`, `"webview-interact --action click --strategy text --selector Greet"` and more, see `mask inspect help`. It cannot record calls to Rust; use `mask slow` or `RUST_LOG=tauri::ipc=trace`. Without a display, start the app with `xvfb-run -a mask dev desktop --inspect`.
+`mask inspect` also takes `"webview-screenshot --file .logs/app.jpg"`, `"webview-dom-snapshot --type accessibility"`, `"webview-interact --action click --strategy text --selector Greet"` and more, see `mask inspect help`. It cannot record calls to Rust; use `mask slow` or `RUST_LOG=tauri::ipc=trace`. Without a display, start the app with `xvfb-run -a mask dev desktop --inspect`.
 
 To find out what a page spends its time on while it loads, during `mask dev`:
 
