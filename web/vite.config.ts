@@ -4,11 +4,13 @@ import tailwindcss from "@tailwindcss/vite";
 import { svelteTesting } from "@testing-library/svelte/vite";
 import { defineConfig } from "vite-plus";
 
+import { recordTimings } from "./scripts/timings.ts";
 import { rustWasm } from "./scripts/wasm.ts";
 
 export default defineConfig({
   plugins: [
     rustWasm(),
+    recordTimings(),
     tailwindcss(),
     sveltekit({
       compilerOptions: { runes: true },
@@ -20,7 +22,12 @@ export default defineConfig({
     svelteTesting(),
   ],
   // Tauri expects this exact port, see `devUrl` in `crates/desktop/tauri.conf.json`.
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    // Shows the page's errors and warnings in the terminal. Vite only does so by itself for agents.
+    forwardConsole: true,
+  },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.ts"],

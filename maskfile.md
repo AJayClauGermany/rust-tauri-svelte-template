@@ -20,8 +20,10 @@ mise bootstrap
 
 > Run the app in a browser, at http://localhost:5173
 
+`mask logs` and `mask slow` say what happened in it, also from another terminal. `pnpm dev` does the same without writing anything down.
+
 ```bash
-scripts/env.sh run pnpm dev
+node web/scripts/log.ts scripts/env.sh run pnpm dev
 ```
 
 ### dev desktop
@@ -35,11 +37,25 @@ scripts/env.sh run pnpm dev
   - desc: Store data in SQLite instead of a JSON file
 
 ```bash
-if [[ "${sqlite:-}" == true ]]; then
-  scripts/env.sh run pnpm desktop --features sqlite
-else
-  scripts/env.sh run pnpm desktop
-fi
+node web/scripts/log.ts scripts/env.sh run pnpm desktop ${sqlite:+--features sqlite}
+```
+
+## logs
+
+> Show what the running app, or the last one, printed. Includes errors on the page
+
+The whole log is in `.logs/dev.log`.
+
+```bash
+tail -n 100 .logs/dev.log 2>/dev/null || echo "There is no log yet. Start the app with: mask dev"
+```
+
+## slow
+
+> Say how long each operation of the running app took, and how often it failed
+
+```bash
+pnpm --silent slow
 ```
 
 ## cli (arguments)

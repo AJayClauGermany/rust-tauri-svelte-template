@@ -117,11 +117,25 @@ Never change a migration that is on `main`; add another one. Use `sqlx::query!` 
 
 Do not work around a limit. Say what was blocked and why you need it.
 
+## Seeing what the running app does
+
+Tests only find what they look for. While the app runs through `mask dev` or `mask dev desktop`, whoever started it, these are always available:
+
+- `mask logs` shows what it printed: errors and warnings on the page, with file and line, and everything from Rust, Vite and Cargo. The last line says if it stopped. The whole log is in `.logs/dev.log`.
+- `mask slow` lists each operation with how often it ran, how often it failed, and how long it took. `mask look` adds to it, so it also works without `mask dev`.
+
+Look at both after trying a change. To make something new appear there:
+
+- Log with `Effect.logWarning` or `Effect.logError`, or `tracing::warn!` in Rust. Lower levels stay in the browser's console, or need `RUST_LOG`.
+- Name an operation with `Effect.fn("name")` or `Effect.withSpan("name")`. Calls to Rust and HTTP requests already have names. An expected error, such as a blank name, also counts as failed.
+
+Never log secrets or what people enter: agents can read the log. `mask dev` hides values of secrets in `.env.schema`, but not others.
+
 ## Finding what is slow
 
-Measure before optimising, and never assert durations in tests. These run by themselves during development:
+Measure before optimising, and never assert durations in tests. Start with `mask slow`, and work on what has the highest total. These also run by themselves during development:
 
-- The browser's console, and `mask look`, warn about clicks and key presses that take over 200 ms, and say where the time went.
+- `mask logs`, the browser's console and `mask look` warn about clicks and key presses that take over 200 ms, and say where the time went.
 - With the `sqlite` feature, the desktop app logs SQL that takes over a second.
 
 To look closer:

@@ -15,7 +15,8 @@
     "build": "vp run --filter web --filter desktop build",
     "e2e": "vp run --filter web e2e",
     "e2e:desktop": "vp run --filter desktop e2e",
-    "look": "vp run --filter web look"
+    "look": "vp run --filter web look",
+    "slow": "node web/scripts/slow.ts"
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",

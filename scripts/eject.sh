@@ -51,7 +51,7 @@ drop eject icons "build desktop" "e2e desktop" "dev desktop"
 sed -i.bak '/^# What Tauri needs/,/^$/{/./d;}' mise.toml
 
 if [[ "$target" == rust ]]; then
-  drop dev e2e look "check web" "test web" "build web"
+  drop dev logs slow e2e look "check web" "test web" "build web"
   edit_command run fix "cargo fmt --all"
   edit_command describe fix "Format everything"
   edit_command run check "mask check rust && mask check docs && scripts/env.sh check"
