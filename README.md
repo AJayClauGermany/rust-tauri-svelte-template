@@ -79,6 +79,7 @@ Either way, Mask and mise stay, without the commands and tools that only the oth
 - **Proof before tests:** archgate looks for flags that contradict each other and for order that only a comment explains, in Rust, TypeScript and Svelte. For what types cannot express, `mask prove` checks proofs with Kani, which hold for every input. It is optional, and CI only installs it once there is a proof.
 - **Documentation that keeps up:** each change is a prototype, a feature or a repair, with just the documents that it needs. OpenSpec turns them into specs, and archgate checks them. [docs/README.md](docs/README.md) explains how.
 - **The running app reports back:** `mask logs` shows errors from the page, Rust and the build in one place, and `mask slow` says how long each operation took and how often it failed. Slow interactions and SQL are logged too, and a profiling build works with samply. `pnpm dev` runs the app without writing any of it down.
+- **More when you ask for it:** `mask inspect` lets an agent see and click in the real desktop app, `mask browser` finds what makes a page slow, and `mask review` comments on a Svelte component. None of them is installed until its first use.
 - **No drift:** the TypeScript types come from the Rust types, with tauri-specta for the desktop and tsify for the web. SQL is checked against the migrations while compiling. Clippy keeps anything browsers lack out of the core.
 - **Tests at every level:** cargo-nextest for Rust, Playwright for the web app without Tauri, and WebDriver for the real desktop app.
 

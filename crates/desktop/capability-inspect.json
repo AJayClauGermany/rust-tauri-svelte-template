@@ -1,0 +1,6 @@
+{
+  "identifier": "inspect",
+  "description": "Added with the `inspect` feature only, see `run` in `lib.rs`.",
+  "windows": ["main"],
+  "permissions": ["mcp-bridge:default"]
+}

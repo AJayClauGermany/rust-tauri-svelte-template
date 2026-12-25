@@ -47,11 +47,11 @@ edit_command() { # edit_command drop|describe|run <command> [text]
 # Removes commands, including their parts.
 drop() { for name in "$@"; do edit_command drop "$name"; done; }
 
-drop eject icons "build desktop" "e2e desktop" "dev desktop"
+drop eject icons inspect "build desktop" "e2e desktop" "dev desktop"
 sed -i.bak '/^# What Tauri needs/,/^$/{/./d;}' mise.toml
 
 if [[ "$target" == rust ]]; then
-  drop dev logs slow e2e look "check web" "test web" "build web"
+  drop dev logs slow browser review e2e look "check web" "test web" "build web"
   edit_command run fix "cargo fmt --all"
   edit_command describe fix "Format everything"
   edit_command run check "mask check rust && mask check docs && scripts/env.sh check"

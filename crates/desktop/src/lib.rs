@@ -1,5 +1,10 @@
 //! Tauri shell around `app-core`: windows, IPC and nothing else.
 
+#[cfg(all(feature = "inspect", not(debug_assertions)))]
+compile_error!(
+    "`inspect` lets every program on the computer control the app, so do not release it"
+);
+
 mod commands;
 mod storage;
 
@@ -60,13 +65,24 @@ pub fn run() -> tauri::Result<()> {
         .with_span_events(FmtSpan::CLOSE)
         .init();
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // It has no password, so other computers must not reach it, which they could by default.
+    #[cfg(feature = "inspect")]
+    let builder = builder.plugin(
+        tauri_plugin_mcp_bridge::Builder::new()
+            .bind_address("127.0.0.1")
+            .build(),
+    );
+
+    builder
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             // Lets a development build call servers on this machine, which a release may not.
             #[cfg(debug_assertions)]
             app.add_capability(include_str!("../capability-dev.json"))?;
+            #[cfg(feature = "inspect")]
+            app.add_capability(include_str!("../capability-inspect.json"))?;
 
             app.manage(storage::open(app.handle())?);
             Ok(())

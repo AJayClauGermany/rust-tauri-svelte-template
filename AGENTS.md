@@ -131,6 +131,32 @@ Look at both after trying a change. To make something new appear there:
 
 Never log secrets or what people enter: agents can read the log. `mask dev` hides values of secrets in `.env.schema`, but not others.
 
+These are optional. Nothing of them is installed or running until you use it:
+
+| To                                                        | Use                                                                      |
+| --------------------------------------------------------- | ------------------------------------------------------------------------ |
+| See, click and type in the real desktop app, or call Rust | `mask dev desktop --inspect`, then `mask inspect "driver-session start"` |
+| Find what makes a page slow, or uses memory, in a browser | `mask browser start`, see below                                          |
+| Get a second opinion on a Svelte component                | `mask review web/src/lib/greeting/Greeter.svelte`                        |
+
+`mask inspect` also takes `"webview-screenshot --file app.png"`, `"webview-dom-snapshot --type accessibility"`, `"webview-interact --action click --strategy text --selector Greet"` and more, see `mask inspect help`. It cannot record calls to Rust; use `mask slow` or `RUST_LOG=tauri::ipc=trace`. Without a display, start the app with `xvfb-run -a mask dev desktop --inspect`.
+
+To find out what a page spends its time on while it loads, during `mask dev`:
+
+```bash
+mask browser start
+```
+
+```bash
+mask browser "new_page http://localhost:5173/"
+```
+
+```bash
+mask browser "performance_start_trace 2 --reload --autoStop"
+```
+
+The number is the one that `new_page` shows. End with `mask browser stop`. Development builds load more slowly than released ones, so compare before and after a change instead of judging the number.
+
 ## Finding what is slow
 
 Measure before optimising, and never assert durations in tests. Start with `mask slow`, and work on what has the highest total. These also run by themselves during development:
