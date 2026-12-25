@@ -4,8 +4,8 @@ import { KeyValueStore } from "effect/persistence";
 import { call } from "../command.ts";
 import { commands, type StorageError } from "./bindings.ts";
 
-const run = <A>(method: string, command: Parameters<typeof call<A, StorageError>>[0]) =>
-  call(command).pipe(
+const run = <A>(method: string, command: Parameters<typeof call<A, StorageError>>[1]) =>
+  call(`storage.${method}`, command).pipe(
     Effect.mapError(({ message }) => new KeyValueStore.KeyValueStoreError({ method, message })),
   );
 

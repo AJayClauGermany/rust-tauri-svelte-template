@@ -6,10 +6,10 @@ import type { LayoutLoad } from "./$types";
 export const ssr = false;
 
 export const load: LayoutLoad = async ({ url }) => {
-  const mocks = url.searchParams.getAll("mock");
-  if (import.meta.env.DEV && mocks.length > 0) {
-    const { withScenarios } = await import("#lib/mocks/index.ts");
-    return { platform: withScenarios(PlatformLive, mocks) };
+  if (!import.meta.env.DEV) {
+    return { platform: PlatformLive };
   }
-  return { platform: PlatformLive };
+  const { withFeedback } = await import("#lib/dev/feedback.ts");
+  const { withScenarios } = await import("#lib/mocks/index.ts");
+  return { platform: withFeedback(withScenarios(PlatformLive, url.searchParams.getAll("mock"))) };
 };

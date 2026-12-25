@@ -20,8 +20,10 @@ mise bootstrap
 
 > Run the app in a browser, at http://localhost:5173
 
+`mask logs` and `mask slow` say what happened in it, also from another terminal. `pnpm dev` does the same without writing anything down.
+
 ```bash
-scripts/env.sh run pnpm dev
+node web/scripts/log.ts scripts/env.sh run pnpm dev
 ```
 
 ### dev desktop
@@ -33,13 +35,61 @@ scripts/env.sh run pnpm dev
 - sqlite
   - flags: --sqlite
   - desc: Store data in SQLite instead of a JSON file
+- inspect
+  - flags: --inspect
+  - desc: Let `mask inspect`, and any other program on this computer, see and control the app
 
 ```bash
-if [[ "${sqlite:-}" == true ]]; then
-  scripts/env.sh run pnpm desktop --features sqlite
-else
-  scripts/env.sh run pnpm desktop
-fi
+node web/scripts/log.ts scripts/env.sh run pnpm desktop \
+  ${sqlite:+--features sqlite} ${inspect:+--features inspect}
+```
+
+## logs
+
+> Show what the running app, or the last one, printed. Includes errors on the page
+
+The whole log is in `.logs/dev.log`.
+
+```bash
+tail -n 100 .logs/dev.log 2>/dev/null || echo "There is no log yet. Start the app with: mask dev"
+```
+
+## slow
+
+> Say how long each operation of the running app took, and how often it failed
+
+```bash
+pnpm --silent slow
+```
+
+## inspect (command)
+
+> See and control the desktop app, such as: mask inspect "webview-screenshot --file .logs/app.jpg"
+
+Optional. Needs `mask dev desktop --inspect`, and `mask inspect "driver-session start"` first. `mask inspect help` lists the commands. The first run downloads [the tool](https://github.com/hypothesi/mcp-server-tauri).
+
+```bash
+eval "pnpm --silent --package=@hypothesi/tauri-mcp-cli@0.13.3 dlx tauri-mcp $command"
+```
+
+## browser (command)
+
+> Look into a page with Chrome's DevTools, such as: mask browser start
+
+Optional. Records what makes a page slow, compares memory and shows requests. AGENTS.md has an example, and `mask browser help` lists the commands. The first run downloads [the tool](https://github.com/ChromeDevTools/chrome-devtools-mcp).
+
+```bash
+eval "pnpm --silent browser $command"
+```
+
+## review (file)
+
+> Suggest improvements to a Svelte component, beyond what `mask check` finds
+
+Optional. The first run downloads [the tool](https://svelte.dev/docs/ai/cli), which is made by the Svelte team.
+
+```bash
+pnpm --silent dlx @sveltejs/mcp@0.1.31 svelte-autofixer "$file"
 ```
 
 ## cli (arguments)

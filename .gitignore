@@ -8,6 +8,7 @@ target/
 .vitest/
 .playwright/
 .screenshots/
+.logs/
 coverage/
 .fallow/
 mutants.out*/

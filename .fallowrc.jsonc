@@ -1,8 +1,8 @@
 // Finds unused code, copies, overly complex functions and imports that cross a boundary below.
 {
   "$schema": "./node_modules/fallow/schema.json",
-  // Run by archgate.
-  "entry": ["docs/decisions/*.rules.ts"],
+  // Run by archgate, and by `mask dev`.
+  "entry": ["docs/decisions/*.rules.ts", "web/scripts/log.ts"],
   "ignorePatterns": ["web/src/lib/platform/web/wasm/**"],
   "ignoreFindings": [
     // Used by the shadcn-svelte components that you add, and so is `tailwind-variants`.

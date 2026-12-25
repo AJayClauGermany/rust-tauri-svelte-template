@@ -8,12 +8,18 @@ import { chromium, devices } from "@playwright/test";
 import { createServer } from "vite-plus";
 
 import playwrightConfig from "../playwright.config.ts";
+import { RECORD } from "./timings.ts";
 
 const root = path.join(import.meta.dirname, "..");
 const directory = path.join(root, ".screenshots");
 const [target = "/", ...buttons] = process.argv.slice(2);
 
-const server = await createServer({ root, server: { port: 0 }, logLevel: "error" });
+Object.assign(process.env, RECORD);
+const server = await createServer({
+  root,
+  server: { port: 0, forwardConsole: false },
+  logLevel: "error",
+});
 await server.listen();
 const browser = await chromium.launch(playwrightConfig.use?.launchOptions);
 await mkdir(directory, { recursive: true });
