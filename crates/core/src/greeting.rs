@@ -80,14 +80,23 @@ pub fn greet(Name(name): &Name) -> Greeting {
 mod tests {
     use super::*;
 
+    // These try every character that exists, which makes them proofs. See GEN-006.
+
     #[test]
-    fn ignores_surrounding_whitespace() {
-        assert_eq!("  Ada ".parse::<Name>(), "Ada".parse());
+    fn ignores_surrounding_whitespace_and_nothing_else() {
+        for character in char::MIN..=char::MAX {
+            let name = format!("{character}Ada{character}").parse::<Name>();
+            let is_ignored = name == "Ada".parse();
+            assert_eq!(is_ignored, character.is_whitespace(), "{character:?}");
+        }
     }
 
     #[test]
-    fn rejects_blank_names() {
-        assert_eq!(" \t".parse::<Name>(), Err(GreetError::EmptyName));
+    fn rejects_blank_names_and_no_others() {
+        for character in char::MIN..=char::MAX {
+            let is_blank = String::from(character).parse::<Name>() == Err(GreetError::EmptyName);
+            assert_eq!(is_blank, character.is_whitespace(), "{character:?}");
+        }
     }
 
     #[test]

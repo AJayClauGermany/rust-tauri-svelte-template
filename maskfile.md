@@ -257,6 +257,16 @@ The first run compiles cargo-mutants.
 mise exec cargo:cargo-mutants@27.1.0 -- cargo mutants --package app-core
 ```
 
+## prove
+
+> Check the proofs in the core, which hold for every input they cover
+
+Optional, and does nothing until there is a proof. [GEN-006](docs/decisions/GEN-006-proofs-before-tests.md) shows how to write one. The first run compiles Kani, and downloads its compiler.
+
+```bash
+mise exec cargo:kani-verifier@0.69.0 -- cargo prove
+```
+
 ## change
 
 > Document a change, from the idea to the finished specs

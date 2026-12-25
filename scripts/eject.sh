@@ -94,7 +94,7 @@ if [[ "$target" == rust ]]; then
   rm -f ./.cargo/config.toml.bak ./rust-toolchain.toml.bak ./Cargo.toml.bak ./deny.toml.bak
   cargo update --workspace # drops the removed crates from Cargo.lock
 else
-  drop cli tui sql mutants "check rust" "test rust" "build cli"
+  drop cli tui sql mutants prove "check rust" "test rust" "build cli"
   edit_command run e2e "mask e2e web"
   edit_command describe e2e "Run the end-to-end tests in a browser"
   edit_command describe build "Build the web app for release"

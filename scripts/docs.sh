@@ -41,7 +41,9 @@ next_document() {
 check_rules() {
   local format=console
   [[ -z "${GITHUB_ACTIONS:-}" ]] || format=github
-  archgate check --strict --output "$format"
+  # Git would only report the new name of a renamed file, which hides that the old one is gone.
+  GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.renames GIT_CONFIG_VALUE_0=false \
+    archgate check --strict --output "$format"
 }
 
 # Runs every check even if one fails, to show all problems at once.
