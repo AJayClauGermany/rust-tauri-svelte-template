@@ -56,6 +56,8 @@ Without Mask, `scripts/docs.sh` takes the same commands.
 - Documents answer everything their template asks, in the right order, with no open questions or unfinished tasks left behind ([GEN-001](decisions/GEN-001-three-levels-of-change.md)).
 - Decisions are complete, and what enforces them still exists ([GEN-002](decisions/GEN-002-recorded-decisions.md)).
 
+It also runs the rules of decisions about code: [GEN-005](decisions/GEN-005-states-in-types.md), [GEN-006](decisions/GEN-006-proofs-before-tests.md), [GEN-007](decisions/GEN-007-exceptions-say-why.md) and [DATA-001](decisions/DATA-001-migrations-only-move-forward.md). They work in any project. To use one elsewhere, copy its two files and `rules.d.ts`.
+
 No tool can tell whether a document is true, or whether a change should have had one. That is what reviews are for.
 
 ## Adapting it

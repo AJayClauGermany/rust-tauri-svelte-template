@@ -61,11 +61,12 @@ Typos, upgrades and refactoring that need no explanation need no documents.
 
 When something can go wrong, use the first of these that works:
 
-1. **Types.** Make the mistake impossible to write. Parse input once into a type that is always valid, like `Name`. Use enums instead of flags that can contradict each other. A new enum variant does not compile until every `match` handles it.
+1. **Types.** Make the mistake impossible to write. Parse input once into a type that is always valid, like `Name`. Use enums instead of flags that can contradict each other. A new enum variant does not compile until every `match` handles it. If steps have an order, give each state its own type, with only the methods it allows. [GEN-005](docs/decisions/GEN-005-states-in-types.md) shows how, in Rust and TypeScript.
 2. **Generated or checked code.** TypeScript types come from Rust, and `sqlx::query!` checks SQL against the migrations.
 3. **A rule.** To forbid something, extend a tool below instead of writing it down here.
-4. **A unit test**, for edge cases in logic that types cannot express.
-5. **An integration or end-to-end test, only for a bug that happened.** Reproduce the bug first and see the test fail. Say in a comment what went wrong. Do not add one for a new feature: the contract already covers the way to Rust.
+4. **A proof**, for logic that types cannot express. If there are few enough inputs, a test that tries them all is one. For calculations in Rust, Kani covers every input, with `mask prove`. Say which inputs it covers. [GEN-006](docs/decisions/GEN-006-proofs-before-tests.md) shows when it is worth it.
+5. **A unit test**, for the edge cases that are left. If examples are hard to choose, let `it.prop` from `@effect/vitest` choose them in TypeScript.
+6. **An integration or end-to-end test, only for a bug that happened.** Reproduce the bug first and see the test fail. Say in a comment what went wrong. Do not add one for a new feature: the contract already covers the way to Rust.
 
 Tests describe behaviour through the public interface, so that rewriting the inside does not break them. Never assert which functions were called. Delete a test once a type or rule makes its failure impossible.
 
@@ -79,6 +80,10 @@ Tests describe behaviour through the public interface, so that rewriting the ins
 | No unused crates                                                     | cargo-shear                 | `Cargo.toml` of the crate       |
 | Documents of a change are complete and in order                      | OpenSpec and archgate       | `docs/decisions/GEN-001-*`      |
 | Decisions are complete, and what enforces them exists                | archgate                    | `docs/decisions/GEN-002-*`      |
+| No contradicting flags, or order that only a comment explains        | archgate                    | `docs/decisions/GEN-005-*`      |
+| Proofs say what they cover                                           | archgate                    | `docs/decisions/GEN-006-*`      |
+| Exceptions to a rule say why                                         | archgate                    | `docs/decisions/GEN-007-*`      |
+| Migrations on `main` never change                                    | archgate                    | `docs/decisions/DATA-001-*`     |
 | No unchecked SQL, and no files or threads in the core                | Clippy                      | `clippy.toml`, also in the core |
 
 `mask check` runs all of them. `pnpm exec fallow guard <file>` shows which boundaries apply to a file before you edit it.
@@ -87,7 +92,7 @@ To see whether tests would notice a mistake, `mask mutants` makes small mistakes
 
 ## Changing SQL
 
-Use `sqlx::query!` and its relatives. After changing a query or a migration, run `mask sql` and commit `crates/storage/.sqlx`. Until then, a changed query does not compile.
+Never change a migration that is on `main`; add another one. Use `sqlx::query!` and its relatives. After changing a query or a migration, run `mask sql` and commit `crates/storage/.sqlx`. Until then, a changed query does not compile.
 
 ## Environment variables
 
@@ -166,7 +171,7 @@ You only need the tools for the part you work on.
 
 To add a command, make it work with pnpm or Cargo alone, then call that from `maskfile.md`. Mask only finds the file from the root of the repository, and takes a fixed number of arguments, so call pnpm or Cargo directly to pass others. CI also calls them directly, because Mask reports success for a command that was killed, for example because memory ran out. Only the Setup and Eject workflows use Mask, to prove that it works. If one half of the template does not need the command, also say so in `scripts/eject.sh`.
 
-To upgrade a tool, change its version in `mise.toml`, or in `.node-version`, `package.json` or `rust-toolchain.toml`. `mask sql` and `mask mutants` pin theirs in `maskfile.md`, since few people need them.
+To upgrade a tool, change its version in `mise.toml`, or in `.node-version`, `package.json` or `rust-toolchain.toml`. `mask sql`, `mask mutants` and `mask prove` pin theirs in `maskfile.md`, since few people need them. The version of Kani is also in `.github/workflows/rust.yml`.
 
 ## Seeing the frontend
 
@@ -190,7 +195,7 @@ It is off by default. To always include it, add `default = ["tui"]` to the featu
 
 ## Conventions
 
-- Fix lint findings instead of suppressing them. If a suppression is right, use `#[expect(lint, reason = "…")]` in Rust, or a disable comment with a reason in TypeScript.
+- Fix lint findings instead of suppressing them. If a suppression is right, use `#[expect(lint, reason = "…")]` in Rust, or a disable comment with a reason after `--` in TypeScript. For archgate, write `// archgate-ignore GEN-005/order-in-types <reason>` in the line above.
 - Rust: no `unwrap`, `expect`, `panic!` or indexing outside tests. Log with `tracing`.
 - TypeScript: Effect 4, which differs from version 3. Its documentation is in `web/node_modules/effect/AGENTS.md`; follow that over memory.
 - Test imports come from `vite-plus/test`, or from `@effect/vitest` for `it.effect`. Vite+ documentation is in `node_modules/vite-plus/docs`.

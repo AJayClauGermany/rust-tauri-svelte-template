@@ -26,6 +26,8 @@ tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 unsafe_code = "forbid"
 missing_debug_implementations = "warn"
 missing_docs = "warn"
+# `cfg(kani)` marks proofs, see docs/decisions/GEN-006-proofs-before-tests.md.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
 unreachable_pub = "warn"
 unused_qualifications = "warn"
 rust_2018_idioms = { level = "warn", priority = -1 }

@@ -2,6 +2,8 @@
 # Without Tauri, and with it.
 lint = "clippy --all-targets --all-features -- -D warnings"
 lint-all = "clippy --workspace --all-targets --all-features -- -D warnings"
+# Checks the proofs in the core, if there are any. Needs `cargo install --locked kani-verifier`.
+prove = "kani --package app-core --output-format terse -Z loop-contracts -Z unstable-options --harness-timeout 5m"
 # Runs the terminal interface.
 tui = "run --package app-cli --features tui -- tui"
 # Checks the code that also runs in the browser, for the browser.
