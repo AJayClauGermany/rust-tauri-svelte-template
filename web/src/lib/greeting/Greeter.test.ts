@@ -4,11 +4,11 @@ import { beforeEach, expect, test } from "vite-plus/test";
 
 import { withScenarios } from "../mocks/index.ts";
 import { WebPlatform } from "../platform/web/index.ts";
-import Harness from "../testing/Harness.svelte";
+import Root from "../Root.svelte";
 import Greeter from "./Greeter.svelte";
 
 const renderGreeter = (...mocks: string[]) =>
-  render(Harness, { component: Greeter, platform: withScenarios(WebPlatform, mocks) });
+  render(Root, { component: Greeter, platform: withScenarios(WebPlatform, mocks) });
 
 beforeEach(() => {
   localStorage.clear();

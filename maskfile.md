@@ -381,7 +381,7 @@ Needs a clean working tree, so `git restore .` undoes it. Commands that only the
 
 ### eject rust
 
-> Keep only the Rust crates that do not need Tauri
+> Keep only the Rust crates that do not need Tauri: the core, and interfaces to it
 
 ```bash
 scripts/eject.sh rust
@@ -389,8 +389,21 @@ scripts/eject.sh rust
 
 ### eject web
 
-> Keep only the frontend
+> Keep only the frontend, with SvelteKit instead of Rust. A static site, unless told otherwise
+
+**OPTIONS**
+
+- server
+  - flags: --server
+  - desc: Use SvelteKit as the server too
+- remote
+  - flags: --remote
+  - desc: Like --server, but call it through SvelteKit's experimental remote functions
 
 ```bash
-scripts/eject.sh web
+if [[ -n "${remote:-}" ]]; then
+  scripts/eject.sh web remote
+else
+  scripts/eject.sh web ${server:+server}
+fi
 ```

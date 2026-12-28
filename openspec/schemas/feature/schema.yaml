@@ -72,7 +72,8 @@ artifacts:
         `- **WHEN** …` and `- **THEN** …`. Use real values.
       - To modify a requirement, copy all of it from `openspec/specs`, examples included, and edit
         the copy. Finishing replaces the whole requirement, so anything you leave out is lost.
-      - A removed requirement needs `**Reason**:` and `**Migration**:`.
+      - A removed requirement needs `**Reason**:` and `**Migration**:`. To remove all requirements of a
+        capability, also add `retire_capabilities: true` to `.openspec.yaml`, or finishing fails.
       - A renamed one needs ``- FROM: `### Requirement: <old>` `` and ``- TO: `### Requirement: <new>` ``.
 
       Then run `scripts/docs.sh check`.

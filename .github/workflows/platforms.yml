@@ -1,0 +1,27 @@
+name: Platforms
+
+# Compiles the desktop app where the other workflows do not: they only run Linux. Slow, so pull
+# requests only do this if they change Rust code.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["crates/**", "Cargo.*", "rust-toolchain.toml", ".github/workflows/platforms.yml"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  compile:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --locked --workspace --all-targets --all-features

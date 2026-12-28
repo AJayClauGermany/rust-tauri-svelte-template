@@ -13,7 +13,7 @@ const launchOptions = existsSync(preinstalled)
 
 const isCI = process.env["CI"] !== undefined;
 
-/** Browser tests. They need neither Rust nor Tauri. */
+/** Browser tests. They do not need Tauri. */
 export default defineConfig({
   testDir: "e2e",
   outputDir: ".playwright",
@@ -23,10 +23,10 @@ export default defineConfig({
   projects: [
     {
       name: "app",
-      testIgnore: "pwa.spec.ts",
+      testIgnore: "build.spec.ts",
       use: { baseURL: "http://localhost:5173", permissions: ["notifications"] },
     },
-    { name: "pwa", testMatch: "pwa.spec.ts", use: { baseURL: "http://localhost:4173" } },
+    { name: "build", testMatch: "build.spec.ts", use: { baseURL: "http://localhost:4173" } },
   ],
   webServer: [
     { command: "vp dev", url: "http://localhost:5173", reuseExistingServer: !isCI },

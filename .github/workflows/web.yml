@@ -21,10 +21,10 @@ jobs:
       - run: vp check
       - run: vp run structure
       - run: vp run --filter web check
+      - run: vp exec --filter web playwright install --with-deps --no-shell chromium
       # The Vite plugin in `web/scripts/wasm.ts` builds the Rust code for the browser first.
       - run: vp run --filter web test
       - name: Check that the generated types are up to date
         run: git diff --exit-code
       - run: vp run --filter web build
-      - run: vp exec --filter web playwright install --with-deps --no-shell chromium
       - run: vp run --filter web e2e

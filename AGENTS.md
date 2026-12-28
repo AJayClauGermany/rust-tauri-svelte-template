@@ -1,6 +1,8 @@
 # Working in this repository
 
-Rust core, Tauri desktop shell and Svelte frontend. The frontend runs unchanged as a desktop app and as an installable web app. Both use the same Rust core: through Tauri on the desktop, and as WebAssembly in the browser. `mask eject` can still reduce the template to Rust or to web.
+Rust core, Tauri desktop shell and Svelte frontend. The frontend runs unchanged as a desktop app and as an installable web app. Both use the same Rust core: through Tauri on the desktop, and as WebAssembly in the browser.
+
+Svelte shows the interface, and Rust does everything else. There is no SvelteKit here, and so no server code in TypeScript. `mask eject` can still reduce the template to Rust, or to a web project where SvelteKit takes the place of Rust. [ARCH-003](docs/decisions/ARCH-003-sveltekit-only-without-rust.md) says why.
 
 ## Where code goes
 
@@ -12,7 +14,7 @@ Rust core, Tauri desktop shell and Svelte frontend. The frontend runs unchanged 
 | `crates/desktop` | Tauri setup and one-line commands                                                                             | Contain logic                                                       |
 | `crates/env`     | Environment variables as a Rust type, generated from `.env.schema`                                            | Be edited by hand, or used by the core                              |
 | `crates/wasm`    | `app-core` for the browser: one-line functions, and the program behind `cargo wasm`                           | Contain logic                                                       |
-| `web`            | SvelteKit single-page app, using Effect and Tailwind                                                          | Import `@tauri-apps/*` outside `platform/`                          |
+| `web`            | Plain Svelte single-page app, using Effect and Tailwind                                                       | Import `@tauri-apps/*` outside `platform/`                          |
 
 ## The platform
 
@@ -37,6 +39,8 @@ Everything else, including components, uses these services. Never check for Taur
 4. Add the method to `platform/backend.ts`, then to `backend.ts` in `platform/tauri` and `platform/web`. Type checking fails if either disagrees with Rust.
 5. Add a check to `contract.ts` if the feature uses a new kind of input or output.
 
+[docs/recipes.md](docs/recipes.md) shows what the example does not: structs, calls that cannot fail, progress, binary data, crates that only the desktop can use, and where state belongs.
+
 ## Documenting a change
 
 Before you change what the app does, choose a level. [docs/README.md](docs/README.md) compares them.
@@ -50,6 +54,8 @@ Before you change what the app does, choose a level. [docs/README.md](docs/READM
 1. `mask change new <level> <name>` starts it. If the user did not name a level, choose the lightest that fits and say which.
 2. `mask change next <name>` says what to do now. Do that and nothing beyond it, then run it again, until everything is done.
 3. `mask change finish <name>` completes it, in the same pull request as the last of the work.
+
+While a pull request is a draft, a feature may lack its specs. CI demands them once it is ready.
 
 Typos, upgrades and refactoring that need no explanation need no documents.
 
@@ -184,7 +190,7 @@ To look closer:
 - `cargo wasm` fails for crates that do not support browsers. A crate that compiles but fails when called is not caught, so call new ones from `contract.ts`.
 - TypeScript fails if a platform lacks something the frontend uses.
 
-For something only the desktop can do, write a crate like `crates/storage`, expose it as a command, and add a service to `platform.ts`. The web needs its own version, such as `localStorage`, or a typed error that the frontend has to handle.
+For something only the desktop can do, write a crate like `crates/storage`, expose it as a command, and add a service to `platform.ts`. [docs/recipes.md](docs/recipes.md#what-only-the-desktop-can-do) lists every file to touch. The web needs its own version, such as `localStorage`, or a typed error that the frontend has to handle.
 
 ## Choosing crates
 
@@ -192,7 +198,7 @@ Prefer the recommendations of [blessed.rs](https://blessed.rs/crates). These wer
 
 ## Commands
 
-`mise.toml` pins the tools and `mise bootstrap` installs them. `maskfile.md` holds the commands, which work the same for the frontend and for Rust. `mask --help` lists them. If a tool or `mask` is not found, mise is not active in that shell: use `mise exec -- mask check`.
+`mise.toml` pins the tools and `mise bootstrap` installs them. `maskfile.md` holds the commands, which work the same for the frontend and for Rust. `mask --help` lists them. If a tool or `mask` is not found, mise is not active in that shell: use `mise exec -- mask check`. If `mise bootstrap` fails because a host is blocked, as in many cloud sessions, run `scripts/setup-without-mise.sh`, with `--desktop` for Tauri. It is also what to call from the setup script of a cloud environment.
 
 You only need the tools for the part you work on.
 
@@ -209,7 +215,7 @@ You only need the tools for the part you work on.
 - `mask cli "greet Ada"` runs the CLI. `mask tui` opens the terminal interface.
 - `mask e2e desktop` works on Linux with `webkitgtk-webdriver` installed (`webkit2gtk-driver` before Ubuntu 26.04) and skips itself elsewhere. Without a display, it uses `xvfb-run`.
 
-To add a command, make it work with pnpm or Cargo alone, then call that from `maskfile.md`. Mask only finds the file from the root of the repository, and takes a fixed number of arguments, so call pnpm or Cargo directly to pass others. CI also calls them directly, because Mask reports success for a command that was killed, for example because memory ran out. Only the Setup and Eject workflows use Mask, to prove that it works. If one half of the template does not need the command, also say so in `scripts/eject.sh`.
+To add a command, make it work with pnpm or Cargo alone, then call that from `maskfile.md`. Mask only finds the file from the root of the repository, and takes a fixed number of arguments, so call pnpm or Cargo directly to pass others. CI also calls them directly, because Mask reports success for a command that was killed, for example because memory ran out. Only the Setup and Eject workflows use Mask, to prove that it works. If one half of the template does not need the command, also say so in `scripts/eject.sh`. What SvelteKit needs after `mask eject web` is in `scripts/eject/`.
 
 To upgrade a tool, change its version in `mise.toml`, or in `.node-version`, `package.json` or `rust-toolchain.toml`. `mask sql`, `mask mutants` and `mask prove` pin theirs in `maskfile.md`, since few people need them. The version of Kani is also in `.github/workflows/rust.yml`.
 
@@ -238,6 +244,7 @@ It is off by default. To always include it, add `default = ["tui"]` to the featu
 - Fix lint findings instead of suppressing them. If a suppression is right, use `#[expect(lint, reason = "…")]` in Rust, or a disable comment with a reason after `--` in TypeScript. For archgate, write `// archgate-ignore GEN-005/order-in-types <reason>` in the line above.
 - Rust: no `unwrap`, `expect`, `panic!` or indexing outside tests. Log with `tracing`.
 - TypeScript: Effect 4, which differs from version 3. Its documentation is in `web/node_modules/effect/AGENTS.md`; follow that over memory.
+- Component tests run in Chromium, so layout, canvases and editors work. `web/src/lib/testing/setup.ts` runs before them.
 - Test imports come from `vite-plus/test`, or from `@effect/vitest` for `it.effect`. Vite+ documentation is in `node_modules/vite-plus/docs`.
 - Style with Tailwind and the colour tokens in `web/src/app.css`, such as `bg-primary`. No shadcn-svelte components are installed. Add one only when asked: `pnpm -C web dlx shadcn-svelte add <name>`.
 - Upgrade `typescript`, `vite-plus` and `@effect/tsgo` together; each `@effect/tsgo` release supports specific versions. Likewise the `specta` crates.

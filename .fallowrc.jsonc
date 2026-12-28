@@ -3,7 +3,7 @@
   "$schema": "./node_modules/fallow/schema.json",
   // Run by archgate, and by `mask dev`.
   "entry": ["docs/decisions/*.rules.ts", "web/scripts/log.ts"],
-  "ignorePatterns": ["web/src/lib/platform/web/wasm/**"],
+  "ignorePatterns": ["scripts/eject/**", "web/src/lib/platform/web/wasm/**"],
   "ignoreFindings": [
     // Used by the shadcn-svelte components that you add, and so is `tailwind-variants`.
     "web/src/lib/utils.ts",
@@ -24,17 +24,18 @@
       { "name": "web", "patterns": ["web/src/lib/platform/web/**"] },
       { "name": "choice", "patterns": ["web/src/lib/platform/index.ts"] },
       { "name": "platform", "patterns": ["web/src/lib/platform/**"] },
-      { "name": "routes", "patterns": ["web/src/routes/**", "web/src/hooks.client.ts"] },
+      { "name": "app", "patterns": ["web/src/*.{svelte,ts}"] },
       { "name": "features", "patterns": ["web/src/lib/**"] },
     ],
     // Zones may import themselves and what is listed. `testing` has no rule, so it may import all.
     "rules": [
-      { "from": "platform", "allow": [] },
+      // Types of what only the desktop app can do come from Rust, like all others.
+      { "from": "platform", "allow": [], "allowTypeOnly": ["tauri"] },
       { "from": "tauri", "allow": ["platform"] },
       { "from": "web", "allow": ["platform"] },
       { "from": "choice", "allow": ["platform", "tauri", "web"] },
       { "from": "features", "allow": ["platform"] },
-      { "from": "routes", "allow": ["features", "platform", "choice", "testing"] },
+      { "from": "app", "allow": ["features", "platform", "choice", "testing"] },
     ],
   },
   "health": {
@@ -46,4 +47,11 @@
     "test-only-exports": "error",
     "unused-dev-dependencies": "error",
   },
+  "overrides": [
+    {
+      // State that components get from a context. Fallow does not see what they use of it.
+      "files": ["web/src/lib/**/*.svelte.ts"],
+      "rules": { "unused-class-members": "off" },
+    },
+  ],
 }

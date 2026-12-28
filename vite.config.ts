@@ -19,6 +19,8 @@ export default defineConfig({
       "**/bindings.ts",
       "**/wasm/app_wasm*",
       "docs/rules.d.ts",
+      // Only makes sense once it is in place. The Eject workflow checks it there.
+      "scripts/eject/**",
       "web/src/lib/platform/env.ts",
     ],
     // `typeCheck` stays off: it cannot read `.svelte` files, so `svelte-check` does all type checking.
@@ -40,6 +42,10 @@ export default defineConfig({
       // These misread Effect: services and errors are classes, `Effect.catch` is not a promise,
       // `return yield*` marks a failure, and `undefined` is a value.
       "eslint/max-classes-per-file": "off",
+      // Effect gives a schema and its type the same name. TypeScript finds real mistakes.
+      "eslint/no-redeclare": "off",
+      // Counts every icon.
+      "import/max-dependencies": "off",
       "typescript/consistent-return": "off",
       "unicorn/no-useless-undefined": "off",
       "unicorn/prefer-top-level-await": "off",
@@ -92,7 +98,13 @@ export default defineConfig({
           // Tests imitate Tauri, which rejects with plain values.
           "eslint/prefer-promise-reject-errors": "off",
           "typescript/prefer-promise-reject-errors": "off",
-          // The linter cannot see the types of imported `.svelte` files; `svelte-check` can.
+        },
+      },
+      {
+        files: ["web/src/main.ts", "**/*.test.ts"],
+        // The linter cannot see the types of imported `.svelte` files; `svelte-check` can.
+        rules: {
+          "typescript/no-unsafe-argument": "off",
           "typescript/no-unsafe-assignment": "off",
         },
       },
