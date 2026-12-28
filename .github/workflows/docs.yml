@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # Also once a draft is ready, because it may be less complete until then.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -22,3 +24,5 @@ jobs:
           node-version-file: .node-version
           cache: true
       - run: vp run docs:check
+        env:
+          DOCS_COMPLETE: ${{ !github.event.pull_request.draft }}

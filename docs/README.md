@@ -9,6 +9,7 @@ What the app does, why it was built that way, and what is being changed. Agents 
 | What did we change before?        | `openspec/changes/archive`                       | Finishing a change               |
 | Why is it built this way?         | [`docs/decisions`](decisions)                    | `mask decide`                    |
 | Where does code go, how to check? | [`AGENTS.md`](../AGENTS.md)                      | Hand, when a tool cannot enforce |
+| How to do what the example lacks? | [`docs/recipes.md`](recipes.md)                  | Hand                             |
 | What can agents be taught?        | [`skill-library`](../skill-library), if you want | Hand                             |
 
 ## Three levels
@@ -52,7 +53,7 @@ Without Mask, `scripts/docs.sh` takes the same commands.
 
 `mask check docs` runs these, and so does CI:
 
-- Specs have requirements with examples, and a change to one does not lose any of them (OpenSpec).
+- Specs have requirements with examples, and a change to one does not lose any of them (OpenSpec). A feature without specs is only an error once its pull request is no longer a draft.
 - Documents answer everything their template asks, in the right order, with no open questions or unfinished tasks left behind ([GEN-001](decisions/GEN-001-three-levels-of-change.md)).
 - Decisions are complete, and what enforces them still exists ([GEN-002](decisions/GEN-002-recorded-decisions.md)).
 

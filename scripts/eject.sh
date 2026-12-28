@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Reduces this template to one half:
 #
-#   scripts/eject.sh rust   keep the crates that do not need Tauri
-#   scripts/eject.sh web    keep web/
+#   scripts/eject.sh rust         keep the crates that do not need Tauri
+#   scripts/eject.sh web          keep web/, as a static site with SvelteKit
+#   scripts/eject.sh web server   keep web/, with SvelteKit as its server
+#   scripts/eject.sh web remote   the same, called through SvelteKit's experimental remote functions
+#
+# `scripts/eject/` holds what SvelteKit needs instead of Rust. It replaces files with the same path.
 #
 # Needs a clean working tree, so `git restore .` undoes it. Keeps `mise.toml` and `maskfile.md`, without
 # the tools and commands that only the other half needs.
@@ -10,10 +14,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 target="${1:-}"
-if [[ "$target" != rust && "$target" != web ]]; then
-  echo "usage: scripts/eject.sh rust|web" >&2
-  exit 2
-fi
+kind="${2:-static}"
+case "$target $kind $#" in
+  "rust static 1" | "web static "[12] | "web server 2" | "web remote 2") ;;
+  *)
+    echo "usage: scripts/eject.sh rust | web [static|server|remote]" >&2
+    exit 2
+    ;;
+esac
 if [[ -n "$(git status --porcelain)" ]]; then
   echo "error: commit or stash your changes first" >&2
   exit 1
@@ -75,7 +83,7 @@ if [[ "$target" == rust ]]; then
   rm -rf ./web ./crates/desktop ./crates/wasm ./node_modules ./.vite-hooks
   rm -f ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./vite.config.ts ./.node-version ./.fallowrc.jsonc
   rm -rf ./.github/drafts
-  rm -f ./.github/workflows/web.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
+  rm -f ./.github/workflows/web.yml ./.github/workflows/desktop.yml ./.github/workflows/platforms.yml ./.github/workflows/eject.yml
   # Without `package.json`, mise installs what `scripts/docs.sh` needs.
   sed -i.bak "s|^\[tools\]|&\nnode = \"$node\"\n\"npm:@fission-ai/openspec\" = \"$openspec\"\n\"npm:archgate\" = \"$archgate\"|" mise.toml
   sed -i.bak '/setup-vp/,/cache: true/d; s|vp run docs:check|scripts/docs.sh check|; s|^\( *\)# Installs.*|\1- uses: jdx/mise-action@v5\n\1  with:\n\1    install_args: node npm:@fission-ai/openspec npm:archgate|' .github/workflows/docs.yml
@@ -90,7 +98,7 @@ if [[ "$target" == rust ]]; then
   sed -i.bak '/effect-plugin/d; /@generateEffectConfig/d' .env.schema
   sed -i.bak '/\.vite-hooks/d' fence.jsonc
   # Neither does Tauri exist to be kept out of the other crates.
-  sed -i.bak '/^# Which crates may depend/,/^\]$/d' deny.toml
+  sed -i.bak '/^# Which crates may depend/,/^\]$/d; /^ignore = \[$/,/^\]$/d' deny.toml
   rm -f ./.cargo/config.toml.bak ./rust-toolchain.toml.bak ./Cargo.toml.bak ./deny.toml.bak
   cargo update --workspace # drops the removed crates from Cargo.lock
 else
@@ -104,67 +112,48 @@ else
   sed -i.bak 's/, "rust"//; s/, `package.json` and `rust-toolchain.toml`/ and `package.json`/; /cargo/d' mise.toml
   sed -i.bak '/@generateRustEnv/d' .env.schema
   rm -rf ./crates ./.cargo ./.config ./target ./scripts/sql.sh
-  rm -f ./docs/decisions/ARCH-001-*
+  rm -f ./docs/decisions/ARCH-001-* ./docs/decisions/ARCH-003-*
   rm -f ./Cargo.toml ./Cargo.lock ./clippy.toml ./deny.toml ./rust-toolchain.toml ./rustfmt.toml
   rm -rf ./.github/drafts
-  rm -f ./.github/workflows/rust.yml ./.github/workflows/desktop.yml ./.github/workflows/eject.yml
+  rm -f ./.github/workflows/rust.yml ./.github/workflows/desktop.yml ./.github/workflows/platforms.yml ./.github/workflows/eject.yml
   rm -rf ./web/src/lib/platform/tauri ./web/src/lib/platform/web/wasm
-  rm -f ./web/src/lib/platform/command.ts ./web/src/lib/testing/load-wasm.ts ./web/scripts/wasm.ts
-  sed -i.bak '/[wW]asm/d' web/vite.config.ts
+  rm -f ./web/src/lib/platform/command.ts ./web/scripts/wasm.ts
+  sed -i.bak 's/"tauri", "web"/"web"/; s/, "allowTypeOnly": \["tauri"\]//; /[tT]auri/d; /Generated for every command/d; /what only the desktop app/d' .fallowrc.jsonc
+  sed -i.bak 's|, "web/src/lib/platform/web/wasm/\*\*"||; s|"scripts/eject/\*\*"||' .fallowrc.jsonc
+  # SvelteKit takes over from `index.html` and `main.ts`.
+  rm -f ./web/index.html ./web/src/main.ts ./web/scripts/service-worker.ts
+  sed -i.bak 's|"web/src/main.ts"|"web/src/routes/dev/contract/+page.ts"|; /Only makes sense once it is in place/d; /scripts\/eject/d' vite.config.ts
+  mkdir -p web/src/routes
+  mv web/src/App.svelte web/src/routes/+page.svelte
+  cp -R scripts/eject/kit/. .
+  if [[ "$kind" == remote ]]; then
+    cp -R scripts/eject/server/. .
+    rm -rf ./web/src/routes/api
+  fi
+  cp -R "scripts/eject/$kind/." .
   sed -i.bak 's|, "src/lib/platform/web/wasm/\*.js"||' web/tsconfig.json
-  rm -f ./web/vite.config.ts.bak ./web/tsconfig.json.bak
-  sed -i.bak 's/"tauri", "web"/"web"/; /tauri/d; /Generated for every command/d' .fallowrc.jsonc
-  rm -f ./.fallowrc.jsonc.bak
-  # Without Rust, the example backend is TypeScript.
-  cat >web/src/lib/platform/backend.ts <<'TS'
-import { Context, type Effect } from "effect";
-
-interface Greeting {
-  readonly message: string;
-}
-
-export type GreetError =
-  | { readonly _tag: "EmptyName" }
-  | { readonly _tag: "NameTooLong"; readonly max: number };
-
-/** Your own application logic, or calls to a server. */
-export class Backend extends Context.Service<
-  Backend,
-  {
-    readonly greet: (name: string) => Effect.Effect<Greeting, GreetError>;
-  }
->()("web/lib/platform/Backend") {}
-TS
-  cat >web/src/lib/platform/web/backend.ts <<'TS'
-import { Effect, Layer } from "effect";
-
-import { Backend, type GreetError } from "../backend.ts";
-
-const MAX_NAME_LENGTH = 50;
-
-export const WebBackend = Layer.succeed(Backend, {
-  greet: Effect.fn("WebBackend.greet")(function* (input: string) {
-    const name = input.trim();
-    if (name === "") {
-      return yield* Effect.fail<GreetError>({ _tag: "EmptyName" });
-    }
-    if (Array.from(name).length > MAX_NAME_LENGTH) {
-      return yield* Effect.fail<GreetError>({ _tag: "NameTooLong", max: MAX_NAME_LENGTH });
-    }
-    return { message: `Hello, ${name}!` };
-  }),
-});
-TS
-  cat >web/src/lib/platform/index.ts <<'TS'
-import type { PlatformLayer } from "./platform.ts";
-import { WebPlatform } from "./web/index.ts";
-
-export const PlatformLive: PlatformLayer = WebPlatform;
-TS
+  if [[ "$kind" != static ]]; then
+    adapter=@sveltejs/adapter-node@^6.0.0
+    edit_command describe build "Build the server for release, into web/build. Start it with: node web/build"
+    # Without the server, there is nothing to use offline.
+    rm -rf ./web/src/service-worker ./web/src/lib/platform/web/service-worker.ts
+    pnpm --filter web pkg set 'scripts.check=svelte-check --tsconfig tsconfig.svelte.json --fail-on-warnings && effect-tsgo diagnostics --strict --project tsconfig.json'
+    # Only the routes and the platform may use what is on the server.
+    sed -i.bak 's|^\( *\){ "name": "features".*|\1{ "name": "server", "patterns": ["web/src/lib/server/**"] },\n&|; s|^\( *\){ "from": "features".*|&\n\1{ "from": "server", "allow": ["platform"] },|; /"from": "\(web\|app\)"/s/"platform"/&, "server"/' .fallowrc.jsonc
+    # What the example cannot do without its server.
+    sed -i.bak 's|^\( *\)EmptyName: () =>.*|&\n\1Unreachable: () => "The server does not answer. Try again later.",|' web/src/lib/greeting/Greeter.svelte
+  else
+    adapter=@sveltejs/adapter-static@^4.0.0
+  fi
+  rm -f ./vite.config.ts.bak ./.fallowrc.jsonc.bak ./web/tsconfig.json.bak ./web/src/lib/greeting/Greeter.svelte.bak
   pnpm pkg delete scripts.desktop scripts.bindings 'scripts["e2e:desktop"]'
   pnpm --filter web remove @tauri-apps/api @tauri-apps/plugin-http @tauri-apps/plugin-notification
+  pnpm --filter web pkg set 'scripts.prepare=svelte-kit sync'
+  pnpm --filter web add --save-dev @sveltejs/kit@^3.0.0 "$adapter"
+  pnpm --filter web exec svelte-kit sync
   pnpm exec vp fmt web
 fi
 
-rm -f ./mise.toml.bak ./fence.jsonc.bak ./.env.schema.bak ./.github/workflows/setup.yml.bak ./scripts/eject.sh
+rm -f ./mise.toml.bak ./fence.jsonc.bak ./.env.schema.bak ./.github/workflows/setup.yml.bak
+rm -rf ./scripts/eject ./scripts/eject.sh ./docs/recipes.md
 echo "Done. README.md and AGENTS.md still describe the full template; trim them to match."

@@ -28,6 +28,10 @@ jobs:
       - run: mask test
 
   web:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [static, server, remote]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -35,11 +39,11 @@ jobs:
         with:
           node-version-file: .node-version
           cache: true
-      - run: scripts/eject.sh web
+      - run: scripts/eject.sh web ${{ matrix.kind }}
       - run: vp run check
+      - run: vp exec --filter web playwright install --with-deps --no-shell chromium
       - run: vp run test
       - run: vp run build
-      - run: vp exec --filter web playwright install --with-deps --no-shell chromium
       - run: vp run e2e
       - uses: jdx/mise-action@v5
       - run: scripts/env.sh check

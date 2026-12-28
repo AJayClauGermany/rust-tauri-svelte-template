@@ -46,11 +46,29 @@ check_rules() {
     archgate check --strict --output "$format"
 }
 
+# OpenSpec demands specs from the start, but a design comes first. Until a change has them, this only
+# says so, unless DOCS_COMPLETE is `true`, as in CI for everything but drafts.
+check_changes() {
+  local failed=0 metadata name
+  for metadata in openspec/changes/*/.openspec.yaml; do
+    [[ -f "$metadata" ]] || continue
+    name="$(basename "$(dirname "$metadata")")"
+    if [[ "${DOCS_COMPLETE:-}" != true && ! -d "openspec/changes/$name/specs" ]] &&
+      ! grep -q '^skip_specs: true' "$metadata"; then
+      echo "- change/$name has no specs yet. It needs them before the pull request is ready."
+    else
+      openspec validate "$name" --type change --strict || failed=1
+    fi
+  done
+  return "$failed"
+}
+
 # Runs every check even if one fails, to show all problems at once.
 check() {
   local failed=0
   openspec schema validate || failed=1
-  openspec validate --all --strict || failed=1
+  openspec validate --specs --strict || failed=1
+  check_changes || failed=1
   openspec validate --archived || failed=1
   check_rules || failed=1
   return "$failed"

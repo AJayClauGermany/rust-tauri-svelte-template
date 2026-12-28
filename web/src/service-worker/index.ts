@@ -1,16 +1,15 @@
-import { version } from "$app/env";
-import { assets, immutable } from "$app/manifest";
-import { self } from "$app/service-worker";
+declare const self: ServiceWorkerGlobalScope;
+// `scripts/service-worker.ts` writes these into the file: all files of the app, and a hash of them.
+declare const FILES: readonly string[];
+declare const VERSION: string;
 
 // Each build gets its own cache. A new version takes over once every window of the old one closes.
-const CACHE = `app-${version}`;
+const CACHE = `app-${VERSION}`;
 const SHELL = "/";
-const files = new Set(
-  [...immutable, ...assets].map(({ path }) => new URL(path, self.location.origin).pathname),
-);
+const files = new Set(FILES);
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([SHELL, ...files])));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([SHELL, ...FILES])));
 });
 
 self.addEventListener("activate", (event) => {
