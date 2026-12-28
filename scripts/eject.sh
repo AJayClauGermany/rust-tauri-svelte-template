@@ -122,7 +122,7 @@ else
   sed -i.bak 's|, "web/src/lib/platform/web/wasm/\*\*"||; s|"scripts/eject/\*\*"||' .fallowrc.jsonc
   # SvelteKit takes over from `index.html` and `main.ts`.
   rm -f ./web/index.html ./web/src/main.ts ./web/scripts/service-worker.ts
-  sed -i.bak 's|"web/src/main.ts", ||; /Only makes sense once it is in place/d; /scripts\/eject/d' vite.config.ts
+  sed -i.bak 's|"web/src/main.ts"|"web/src/routes/dev/contract/+page.ts"|; /Only makes sense once it is in place/d; /scripts\/eject/d' vite.config.ts
   mkdir -p web/src/routes
   mv web/src/App.svelte web/src/routes/+page.svelte
   cp -R scripts/eject/kit/. .
