@@ -3,7 +3,6 @@
 #[cfg(feature = "tui")] // #example
 mod tui; // #example
 
-use std::io::IsTerminal as _; // #example
 use std::io::{self, Write as _};
 
 use clap::{Parser, Subcommand};
@@ -39,7 +38,7 @@ fn main() -> anyhow::Result<()> {
     // #region example
     // Logs would garble the terminal interface, so it only logs if stderr goes elsewhere: `2>log`.
     #[cfg(feature = "tui")]
-    if matches!(command, Command::Tui) && io::stderr().is_terminal() {
+    if matches!(command, Command::Tui) && io::IsTerminal::is_terminal(&io::stderr()) {
         return tui::run();
     }
     // #endregion example
