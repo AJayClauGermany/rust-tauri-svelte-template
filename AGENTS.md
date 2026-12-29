@@ -123,7 +123,7 @@ Never change a migration that is on `main`; add another one. Use `sqlx::query!` 
 `mask agent claude` runs an agent with the limits in `fence.jsonc`. It works the same with `codex`, `opencode`, `pi` and any other command. If `FENCE_SANDBOX` is set, you are in it:
 
 - Only some websites are reachable. Where to start reading: `/llms.txt` at svelte.dev, tauri.app, viteplus.dev, shadcn-svelte.com, mise.jdx.dev and varlock.dev, and `https://docs.rs/<crate>`. If you need another, ask the user to add it to `fence.jsonc`.
-- These cannot be changed: `fence.jsonc`, `.env*`, `maskfile.md`, `mise.toml`, `scripts/agent.sh`, `scripts/env.sh` and Git's configuration and hooks. Show the user the change you want instead.
+- These cannot be changed: `fence.jsonc`, `.env*`, `maskfile.md`, `mise.toml`, `shell.nix`, `nix/`, `scripts/agent.sh`, `scripts/env.sh` and Git's configuration and hooks. Show the user the change you want instead.
 - There are no logins for Git, `gh` and npm. Commit, and leave pushing, publishing and changes on GitHub to the user.
 - Values of secrets are hidden. Read `.env.schema`, and ask the user to run `mask env`.
 
@@ -206,6 +206,8 @@ Prefer the recommendations of [blessed.rs](https://blessed.rs/crates). These wer
 
 `mise.toml` pins the tools and `mise bootstrap` installs them. `maskfile.md` holds the commands, which work the same for the frontend and for Rust. `mask --help` lists them. If a tool or `mask` is not found, mise is not active in that shell: use `mise exec -- mask check`. If `mise bootstrap` fails because a host is blocked, as in many cloud sessions, run `scripts/setup-without-mise.sh`, with `--desktop` for Tauri. It is also what to call from the setup script of a cloud environment.
 
+`shell.nix` has the same tools for people who use Nix, see [docs/nix.md](docs/nix.md). It reads `mise.toml` and the other files with versions by itself, so nothing has to be changed twice.
+
 You only need the tools for the part you work on.
 
 | Working on | Needs                       | Check             | Test                               |
@@ -219,7 +221,7 @@ You only need the tools for the part you work on.
 - `mask dev` serves the frontend at http://localhost:5173 and rebuilds the Rust core when it changes. Tests and builds also build it first. `mask dev desktop` runs the desktop app; add `--sqlite` for SQLite.
 - `mask agent "claude --resume"` runs an agent in the sandbox. `mask sandbox` checks that the sandbox works.
 - `mask cli "greet Ada"` runs the CLI. `mask tui` opens the terminal interface.
-- `mask e2e desktop` works on Linux with `webkitgtk-webdriver` installed (`webkit2gtk-driver` before Ubuntu 26.04) and skips itself elsewhere. Without a display, it uses `xvfb-run`.
+- `mask e2e desktop` works on Linux with `webkitgtk-webdriver` installed (`webkit2gtk-driver` before Ubuntu 26.04) and skips itself elsewhere. Without a display, it uses `xvfb-run`. `WEBKIT_DRIVER` says where the driver is, if not in `/usr/bin`.
 
 To add a command, make it work with pnpm or Cargo alone, then call that from `maskfile.md`. Mask only finds the file from the root of the repository, and takes a fixed number of arguments, so call pnpm or Cargo directly to pass others. CI also calls them directly, because Mask reports success for a command that was killed, for example because memory ran out. Only the Setup and Eject workflows use Mask, to prove that it works. If one half of the template does not need the command, also say so in `scripts/eject.sh`. What SvelteKit needs after `mask eject web` is in `scripts/eject/`.
 

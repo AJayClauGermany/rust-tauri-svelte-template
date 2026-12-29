@@ -10,6 +10,7 @@ What the app does, why it was built that way, and what is being changed. Agents 
 | Why is it built this way?         | [`docs/decisions`](decisions)                    | `mask decide`                    |
 | Where does code go, how to check? | [`AGENTS.md`](../AGENTS.md)                      | Hand, when a tool cannot enforce |
 | How to do what the example lacks? | [`docs/recipes.md`](recipes.md)                  | Hand                             |
+| How to use Nix instead of mise?   | [`docs/nix.md`](nix.md)                          | Hand                             |
 | What can agents be taught?        | [`skill-library`](../skill-library), if you want | Hand                             |
 
 ## Three levels

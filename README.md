@@ -39,6 +39,8 @@ On Debian and Ubuntu, that includes [Tauri's system libraries](https://v2.tauri.
 
 Where a host is blocked, as in many cloud sessions, `scripts/setup-without-mise.sh` installs the same tools from crates.io, npm and apt. It needs Node.js, pnpm and rustup.
 
+If you use Nix, `nix-shell` has the tools instead of mise. [docs/nix.md](docs/nix.md) explains it.
+
 From then on, [Mask](https://github.com/jacobdeichert/mask) runs everything, so there is no need to remember what uses pnpm and what uses Cargo:
 
 ```bash

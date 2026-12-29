@@ -1,0 +1,39 @@
+name: Nix
+
+# Proves that `shell.nix` works. Only runs when that changes, so that nobody else has to care about Nix.
+on:
+  push:
+    branches: [main]
+    paths: ["shell.nix", "nix/**", ".github/workflows/nix.yml"]
+  pull_request:
+    paths: ["shell.nix", "nix/**", ".github/workflows/nix.yml"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+      # Like `nix-shell -I nixpkgs=nix`, because macOS has an old Bash.
+      - run: echo "NIX_PATH=nixpkgs=$PWD/nix" >>"$GITHUB_ENV"
+      - run: nix-shell --run 'mask setup'
+      - run: nix-shell --run 'mask check'
+      - run: nix-shell --run 'mask test'
+      - run: nix-shell --run 'mask sql --check'
+      - run: nix-shell --run 'mask e2e desktop'
+        if: runner.os == 'Linux'
+      # Ubuntu forbids the private networks that the sandbox needs, unless told otherwise.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+        if: runner.os == 'Linux'
+      - run: nix-shell --run 'mask sandbox'
+        if: runner.os == 'Linux'
