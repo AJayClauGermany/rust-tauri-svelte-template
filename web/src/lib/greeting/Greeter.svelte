@@ -9,7 +9,8 @@
 
   type State =
     | { readonly status: "idle" | "pending" }
-    | { readonly status: "greeted" | "failed"; readonly message: string };
+    | { readonly status: "failed"; readonly message: string }
+    | { readonly status: "greeted"; readonly message: string; readonly isBlocked: boolean };
 
   const NAME_KEY = "greeter.name";
 
@@ -22,8 +23,6 @@
 
   let name = $state("");
   let current = $state.raw<State>({ status: "idle" });
-  let isBlocked = $state(false);
-  const message = $derived("message" in current ? current.message : "");
 
   // Remembering the name is a convenience, so storage problems are logged and otherwise ignored.
   const recallName = KeyValueStore.KeyValueStore.use((store) => store.get(NAME_KEY)).pipe(
@@ -48,19 +47,36 @@
       Backend.use((backend) => backend.greet(name)).pipe(
         Effect.tap(() => rememberName(name)),
         Effect.match({
-          onSuccess: (greeting): State => ({ status: "greeted", message: greeting.message }),
+          onSuccess: ({ message }): State => ({ status: "greeted", message, isBlocked: false }),
           onFailure: (error): State => ({ status: "failed", message: describe(error) }),
         }),
+        // A bug, which must not leave the form waiting forever.
+        Effect.catchDefect((defect) =>
+          Effect.logError(defect).pipe(
+            Effect.as<State>({
+              status: "failed",
+              message: "Something went wrong. Please try again.",
+            }),
+          ),
+        ),
       ),
     );
   }
 
-  async function notify(body: string) {
-    isBlocked = await runtime.runPromise(
-      Notifications.use((notifications) => notifications.send({ title: "App", body })).pipe(
-        Effect.match({ onSuccess: () => false, onFailure: () => true }),
-      ),
+  async function notify() {
+    const greeted = current;
+    if (greeted.status !== "greeted") {
+      return;
+    }
+    const isBlocked = await runtime.runPromise(
+      Notifications.use((notifications) =>
+        notifications.send({ title: "App", body: greeted.message }),
+      ).pipe(Effect.match({ onSuccess: () => false, onFailure: () => true })),
     );
+    // Someone else may have been greeted while the browser asked for permission.
+    if (current === greeted) {
+      current = { ...greeted, isBlocked };
+    }
   }
 
   const button =
@@ -81,14 +97,12 @@
 
 {#if current.status === "greeted"}
   <div class="mt-6 flex items-center justify-between gap-4">
-    <p role="status" class="min-w-0 wrap-break-word">{message}</p>
-    <button type="button" onclick={() => notify(message)} class={[button, "shrink-0"]}>
-      Notify me
-    </button>
+    <p role="status" class="min-w-0 wrap-break-word">{current.message}</p>
+    <button type="button" onclick={notify} class={[button, "shrink-0"]}> Notify me </button>
   </div>
-  {#if isBlocked}
+  {#if current.isBlocked}
     <p role="alert" class="text-muted-foreground mt-2 text-sm">Notifications are blocked.</p>
   {/if}
 {:else if current.status === "failed"}
-  <p role="alert" class="text-destructive mt-6">{message}</p>
+  <p role="alert" class="text-destructive mt-6">{current.message}</p>
 {/if}

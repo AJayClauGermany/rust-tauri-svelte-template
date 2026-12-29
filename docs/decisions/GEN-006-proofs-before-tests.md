@@ -18,7 +18,7 @@ A proof is the step between a type or rule and a unit test. Use the first that f
 
 1. **Try every value.** If there are few enough, a plain test with a loop is a proof, in any language and without a tool. All 1.1 million characters take a second.
 2. **Kani**, for Rust that calculates: numbers, indices, limits and steps between states. It tries every value of a type at once, and also finds overflows and panics. `mask prove` runs it.
-3. **A property test**, where neither is possible, such as for text and in TypeScript. It tries random inputs and shrinks what fails. That is a better test, not a proof. TypeScript has `it.prop` from `@effect/vitest`.
+3. **A property test**, where neither is possible, such as for text and in TypeScript. It tries random inputs and shrinks what fails. That is a better test, not a proof. TypeScript has `it.prop` from `@effect/vitest`, and Rust has `proptest`.
 
 What needs a proof belongs in the Rust core if there is one. The browser and the desktop then run the code that was proven.
 
@@ -56,12 +56,16 @@ It is off until someone writes the first proof. `mask check` and `mask test` nev
 
 - **[Verus](https://verus-lang.github.io/verus/) and [Creusot](https://creusot.rs).** They prove more, also about collections of any size. They ask for a specification of everything that the code calls. Kani works on code as it is. Reconsider for a project whose core is an algorithm or a protocol.
 - **[LemmaScript](https://lemmascript.org), for proofs about TypeScript.** It calls itself a preview, and needs Dafny or Lean. It was not tried here. Reconsider for a project without Rust once it is stable.
+- **[quickcheck](https://docs.rs/quickcheck), for property tests in Rust.** It has one way to make values of each type. `proptest` describes them where they are needed, such as keys that often collide. [blessed.rs](https://blessed.rs/crates) recommends neither.
 - **Running proofs in `mask check`.** One slow proof would make every check slow.
 
 ## Consequences
 
 - A proof replaces the tests of what it covers, so delete those.
-- Text is a bad fit. Proving that `Name` handles one single character took 35 seconds, and two characters did not finish. Trying all characters in a test took less than one.
+- A property test works best with a simple model: do the same random steps to the code and to something obviously right, such as a map, and compare them after each step.
+- A snapshot is no proof. It is for the few states that a person should look at.
+- Random inputs miss what they rarely reach. Trying every character finds a space that is not trimmed, and random text hardly ever does.
+- Text is a bad fit for Kani. Proving that `Name` handles one single character took 35 seconds, and two characters did not finish. Trying all characters in a test took less than one.
 - Kani brings its own compiler and takes about 500 MB. It can only build this workspace if its compiler is as new as `rust-version`.
 - A proof that has not finished after five minutes fails. Make its input smaller, or add an invariant.
 - Loop invariants are experimental in Kani.
