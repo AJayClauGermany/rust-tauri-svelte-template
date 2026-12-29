@@ -8,7 +8,7 @@
 
 ## Tried
 
-Everything ran on Linux: on Ubuntu, and in an imitation of NixOS where only `/nix`, `/bin/sh` and `/usr/bin/env` existed. No real NixOS and no Mac were at hand.
+Everything ran on Ubuntu, and in an imitation of NixOS where only `/nix`, `/bin/sh` and `/usr/bin/env` existed. `mask setup`, `mask check`, `mask test` and `mask sql --check` also ran on a Mac, in CI. No real NixOS was at hand.
 
 - **Does a flake work?** No. This repository has SHA-256 commits, which Nix 2.36 cannot open. Lix 2.95 and a preview of Nix 2.37 can. `shell.nix` does not go through Git, so it does not matter.
 - **Can nixpkgs' mise be used?** No. It was older than `min_version` in `mise.toml`.
@@ -29,7 +29,7 @@ Everything ran on Linux: on Ubuntu, and in an imitation of NixOS where only `/ni
 
 ## Risks
 
-- **macOS and a real NixOS are untested by hand.** The Nix workflow runs the checks and tests on macOS.
+- **A real NixOS is untested**, and on macOS so are the running app and the sandbox.
 - **A change elsewhere can break the shell** without CI noticing, until someone with Nix uses it. That is the price of not involving anyone else.
 - **An agent could change what the shell runs outside of the sandbox.** `shell.nix`, `nix/`, the toolchains and what direnv may run are therefore protected.
 

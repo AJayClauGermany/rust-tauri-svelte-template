@@ -4,7 +4,7 @@
 
 - [x] 1.1 Add `shell.nix` and `nix/update.sh`. `mask setup`, `mask check`, `mask test`, `mask sql --check` and `mask e2e` pass in the imitation of NixOS.
 - [x] 1.2 Let the desktop tests find WebKit's driver outside of `/usr/bin`, and work with WebKitGTK 2.54.
-- [ ] 1.3 Run it in CI on Linux and macOS, only when the Nix files change.
+- [x] 1.3 Run it in CI on Linux and macOS, only when the Nix files change.
 
 ## 2. The rest of the template
 
