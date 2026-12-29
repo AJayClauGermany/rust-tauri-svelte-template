@@ -12,10 +12,16 @@ mask setup
 
 From then on, every command in [maskfile.md](../maskfile.md) works as it does for everyone else, except `mask prove`: nixpkgs does not have Kani.
 
+**On a Mac**, it may say that it does not support your version of Bash. Without a channel for nixpkgs, Nix uses the old one from Apple. This uses a newer one:
+
+```bash
+nix-shell -I nixpkgs=nix
+```
+
 **With [direnv](https://direnv.net)**, the shell starts when you enter the folder. Git ignores `.envrc`:
 
 ```bash
-echo "watch_file mise.toml .node-version nix/pins.json; use nix" > .envrc && direnv allow
+echo "watch_file mise.toml .node-version nix/pins.json; NIX_PATH=nixpkgs=\$PWD/nix use nix" > .envrc && direnv allow
 ```
 
 **On NixOS**, `mask check` needs `programs.nix-ld.enable = true;` in your configuration, because Fallow and archgate are programs made for other distributions. Without it, the shell says so, and the rest still works. Tests in the browser need at least one font, which only a system without a desktop may lack.

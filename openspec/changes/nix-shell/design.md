@@ -14,6 +14,7 @@ Everything ran on Linux: on Ubuntu, and in an imitation of NixOS where only `/ni
 - **Can nixpkgs' mise be used?** No. It was older than `min_version` in `mise.toml`.
 - **What does not start on NixOS?** Fallow, archgate and the version of pnpm that pnpm downloads itself. They do with nix-ld. Fallow checks its signature, so changing the program is no option. Without nix-ld, the shell keeps pnpm from switching versions.
 - **Can the shell use the Rust that is already there?** Not on Ubuntu. The linker of a toolchain that came from the usual rustup leaves out where the libraries are, and the desktop app did not start. The shell now has its own folder for toolchains.
+- **Does the shell start on a Mac?** Not in CI. Without a channel for nixpkgs, `nix-shell` runs in Apple's Bash 3.2, which nixpkgs refuses. With `-I nixpkgs=nix`, it takes Bash from the nixpkgs in `nix/pins.json`.
 - **Do the desktop tests work with a newer WebKitGTK?** Not at first. Version 2.54 refuses requests that are not marked as JSON. Now they are.
 - **What if someone changes `mise.toml` without knowing about Nix?** A new tool was there at once. One that nixpkgs lacks was named, and the shell still started.
 - **Does the sandbox start?** Not at first. fence did not know `/nix/store`, and forbidding `chroot` also forbade `cat`, because Nix has one program for both. Two settings in `fence.jsonc` solve this.

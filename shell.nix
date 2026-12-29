@@ -6,7 +6,7 @@ let
   pins = builtins.fromJSON (builtins.readFile ./nix/pins.json);
 in
 {
-  pkgs ? import (fetchTarball pins.nixpkgs) { },
+  pkgs ? import ./nix { },
 }:
 let
   inherit (pkgs) lib;

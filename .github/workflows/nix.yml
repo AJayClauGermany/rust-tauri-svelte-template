@@ -24,6 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v31
+      # Like `nix-shell -I nixpkgs=nix`, because macOS has an old Bash.
+      - run: echo "NIX_PATH=nixpkgs=$PWD/nix" >>"$GITHUB_ENV"
       - run: nix-shell --run 'mask setup'
       - run: nix-shell --run 'mask check'
       - run: nix-shell --run 'mask test'
