@@ -57,6 +57,8 @@ drop() { for name in "$@"; do edit_command drop "$name"; done; }
 
 drop eject icons inspect "build desktop" "e2e desktop" "dev desktop"
 sed -i.bak '/^# What Tauri needs/,/^$/{/./d;}' mise.toml
+# `shell.nix` adapts by itself, but not what CI runs in it.
+sed -i.bak '/mask e2e desktop/,/if:/d' .github/workflows/nix.yml
 
 if [[ "$target" == rust ]]; then
   drop dev logs slow browser review e2e look "check web" "test web" "build web"
@@ -109,6 +111,7 @@ else
   edit_command run bindings "scripts/env.sh generate"
   edit_command describe bindings "Regenerate the types after changing .env.schema"
   sed -i.bak '/rust-cache/d; /mask sql/d; /^env:/,/^$/d' .github/workflows/setup.yml
+  sed -i.bak '/mask sql/d; /^env:/,/^$/d' .github/workflows/nix.yml
   sed -i.bak 's/, "rust"//; s/, `package.json` and `rust-toolchain.toml`/ and `package.json`/; /cargo/d' mise.toml
   sed -i.bak '/@generateRustEnv/d' .env.schema
   rm -rf ./crates ./.cargo ./.config ./target ./scripts/sql.sh
@@ -154,6 +157,6 @@ else
   pnpm exec vp fmt web
 fi
 
-rm -f ./mise.toml.bak ./fence.jsonc.bak ./.env.schema.bak ./.github/workflows/setup.yml.bak
+rm -f ./mise.toml.bak ./fence.jsonc.bak ./.env.schema.bak ./.github/workflows/setup.yml.bak ./.github/workflows/nix.yml.bak
 rm -rf ./scripts/eject ./scripts/eject.sh ./docs/recipes.md
 echo "Done. README.md and AGENTS.md still describe the full template; trim them to match."

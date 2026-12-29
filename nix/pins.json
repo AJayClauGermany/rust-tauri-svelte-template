@@ -1,0 +1,10 @@
+{
+  "nixpkgs": {
+    "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1152040.dc6ea0273c33/nixexprs.tar.xz",
+    "sha256": "1f3kjsd299slcfbrsznmp1pl28ivxnh3q3028h6zsc2kf68vcfpl"
+  },
+  "varlock": {
+    "version": "1.26.0",
+    "sha256": "10xs4dkrl5q7950lr7hcm6iwgwrwwjycfk2f0z0qvllaydm2zzy2"
+  }
+}

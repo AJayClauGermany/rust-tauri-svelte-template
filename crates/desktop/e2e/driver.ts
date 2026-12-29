@@ -9,7 +9,8 @@ import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const root = path.join(import.meta.dirname, "../../..");
-const DRIVER = "/usr/bin/WebKitWebDriver";
+// The Nix shell sets this, because its programs are elsewhere.
+const DRIVER = process.env["WEBKIT_DRIVER"] ?? "/usr/bin/WebKitWebDriver";
 const APP_URL = "http://localhost:5173";
 
 /** Why the desktop app cannot be driven here, if so. */
@@ -53,7 +54,11 @@ async function webdriver(method: string, route: string, body?: object): Promise<
   const response = await fetch(`${driverUrl}${route}`, {
     method,
     signal: AbortSignal.timeout(20_000),
-    ...(body && { body: JSON.stringify(body) }),
+    // WebKitGTK 2.54 and later refuse anything else.
+    ...(body && {
+      body: JSON.stringify(body),
+      headers: { "content-type": "application/json" },
+    }),
   }).catch((error: unknown) => {
     throw new Error(`WebDriver did not answer ${method} ${route}:\n${driverOutput}`, {
       cause: error,

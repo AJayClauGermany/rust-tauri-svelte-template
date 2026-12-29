@@ -50,11 +50,15 @@
   "filesystem": {
     // Where pnpm keeps packages on macOS. The template has the place on Linux.
     "allowWrite": ["~/Library/pnpm/**", "~/Library/Caches/pnpm/**"],
+    // Where the programs are, for people who use Nix. fence only knows the usual folders of Linux.
+    "allowRead": ["/nix/store"],
     "denyRead": [
       "**/.env.local",
       "~/.config/gh/**",
       "~/.config/varlock/local-encrypt/**",
       "~/.npmrc",
+      // Nix downloads from any website for whoever can reach this.
+      "/nix/var/nix/daemon-socket/**",
     ],
     "denyWrite": [
       // What starts the sandbox, or runs outside of it without being asked to. Linux can only protect
@@ -66,13 +70,24 @@
       ".vite-hooks/**",
       "maskfile.md",
       "mise.toml",
+      "nix/**",
       "scripts/agent.sh",
       "scripts/env.sh",
+      "shell.nix",
       "~/.config/fence/**",
       "~/.config/git/**",
       "~/.config/mise/**",
       "~/.config/varlock/**",
       "~/.local/share/mise/**",
+      // direnv runs `.envrc` as soon as someone enters the folder. This says which ones it may run, and
+      // `.direnv` holds what nix-direnv saved.
+      ".direnv/**",
+      "~/.local/share/direnv/**",
     ],
+  },
+  "command": {
+    // Nix and some distributions have one program for `chroot`, `cat` and all the others. Forbidding one
+    // forbids all. `chroot` needs root, which agents do not have.
+    "acceptSharedBinaryCannotRuntimeDeny": ["chroot"],
   },
 }
