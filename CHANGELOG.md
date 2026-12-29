@@ -10,7 +10,7 @@ What changed in the template, for projects that were made from it. A project doe
 - **Apps for macOS did not open on Apple silicon.** Those Macs refuse unsigned apps. Add `"macOS": { "signingIdentity": "-" }` to `bundle` in `crates/desktop/tauri.conf.json`. People still have to allow the app once, until you sign it with a certificate.
 - **Every app was installed as `app-desktop`,** so two of them could not be installed on the same Linux computer. Add `"mainBinaryName": "my-notes"` below `productName` in `crates/desktop/tauri.conf.json`. Also say in `bundle.shortDescription` what the app does, or menus show "Tauri shell around app-core."
 - **A form stayed blocked after a crash.** If Rust panicked, the button to greet someone never worked again. If a component of yours waits for Rust like `Greeter.svelte` did, add `Effect.catchDefect`, as in step 5 of [the recipe](https://github.com/AJayClauGermany/rust-tauri-svelte-template/blob/main/docs/recipes.md#calls-to-rust).
-- **Half an emoji crashed the desktop app.** Call `toWellFormed()` on text before it goes to Rust, as in `backend.ts` and `storage.ts` in `web/src/lib/platform/tauri`.
+- **Half an emoji crashed the desktop app.** Call `toWellFormed()` on text before it goes to Rust, as in `backend.ts` and `storage.ts` in `web/src/lib/platform/tauri`. If the text is inside a struct or an enum, browsers crash too, so also do it in `web/src/lib/platform/web`. [The recipe](https://github.com/AJayClauGermany/rust-tauri-svelte-template/blob/main/docs/recipes.md#structs-lists-and-enums) shows how.
 - **The tests of the desktop app failed with WebKitGTK 2.54 and later.** Take over `crates/desktop/e2e/driver.ts`.
 
 **New**
