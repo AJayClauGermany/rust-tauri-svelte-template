@@ -26,5 +26,5 @@ jobs:
       - run: vp run --filter web test
       - name: Check that the generated types are up to date
         run: git diff --exit-code
-      - run: vp run --filter web build
+      - run: vp run --filter web build # #installable
       - run: vp run --filter web e2e

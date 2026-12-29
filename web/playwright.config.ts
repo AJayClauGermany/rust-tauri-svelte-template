@@ -23,18 +23,22 @@ export default defineConfig({
   projects: [
     {
       name: "app",
-      testIgnore: "build.spec.ts",
+      testIgnore: "build.spec.ts", // #installable
       use: { baseURL: "http://localhost:5173", permissions: ["notifications"] },
     },
+    // #region installable
     { name: "build", testMatch: "build.spec.ts", use: { baseURL: "http://localhost:4173" } },
+    // #endregion installable
   ],
   webServer: [
     { command: "vp dev", url: "http://localhost:5173", reuseExistingServer: !isCI },
+    // #region installable
     // The production build, because offline support does not exist during development.
     {
       command: "vp build && vp preview --port 4173 --strictPort",
       url: "http://localhost:4173",
       reuseExistingServer: false,
     },
+    // #endregion installable
   ],
 });

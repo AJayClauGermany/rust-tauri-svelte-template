@@ -46,6 +46,19 @@ check_rules() {
     archgate check --strict --output "$format"
 }
 
+# The archive is one folder deeper, so links that lead out of a change need another `../`.
+correct_links() {
+  local file folder up
+  for folder in openspec/changes/archive/*-"$1"; do
+    find "$folder" -name '*.md' | while read -r file; do
+      # As many as lead from the file to the outside of the change.
+      up="$(sed "s|[^/]*$||; s|[^/]*/|../|g" <<<"${file#"$folder"/}")../"
+      sed -i.bak "s|](${up//./\\.}|](../$up|g" "$file"
+      rm "$file.bak"
+    done
+  done
+}
+
 # OpenSpec demands specs from the start, but a design comes first. Until a change has them, this only
 # says so, unless DOCS_COMPLETE is `true`, as in CI for everything but drafts.
 check_changes() {
@@ -110,7 +123,9 @@ case "${1:-} $#" in
     openspec validate "$2" --type change --strict
     check_rules
     openspec archive "$2" --yes
+    correct_links "$2"
     openspec validate --specs --strict
+    check_rules
     ;;
   "decide 3")
     archgate adr create --domain "$2" --title "$3" --body "$(cat docs/decision-template.md)"

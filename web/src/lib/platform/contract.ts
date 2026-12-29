@@ -1,5 +1,5 @@
 import { Arbitrary, Effect, Equal, Schema } from "effect";
-import { HttpClient, HttpClientResponse } from "effect/http";
+import { HttpClient } from "effect/http";
 import { KeyValueStore } from "effect/persistence";
 
 import { Backend } from "./backend.ts";
@@ -19,6 +19,12 @@ const expectEqual = (actual: unknown, expected: unknown) =>
 
 type Check = Effect.Effect<void, unknown, Platform>;
 
+const saysItsVersion: Check = Effect.gen(function* () {
+  const { version } = yield* Backend.use((backend) => backend.about);
+  yield* expectEqual(/^\d+\.\d+\.\d+/u.test(version), true);
+});
+
+// #region example
 const greets: Check = Effect.gen(function* () {
   const backend = yield* Backend;
   // `app-core` tests the logic. This tests the way to it, for results and for errors with fields.
@@ -29,6 +35,21 @@ const greets: Check = Effect.gen(function* () {
     max: 50,
   });
 });
+
+// Half of an emoji, as in `"👋".slice(0, 1)`, is text in JavaScript but not in Rust. Greeting it
+// crashed the desktop app, while browsers replace it with "�".
+const greetsWithAnyText: Check = Effect.gen(function* () {
+  const backend = yield* Backend;
+  const isGreeted = Effect.fn("contract.isGreeted")(function* (text: string) {
+    const name = `<${text.slice(0, 40)}>`;
+    const { message } = yield* backend.greet(name);
+    return message.toWellFormed() === `Hello, ${name.toWellFormed()}!`;
+  });
+  yield* expectEqual(yield* isGreeted("a\uD83D"), true);
+  const result = yield* Arbitrary.checkEffect(Arbitrary.schema(Schema.String), isGreeted);
+  yield* expectEqual(Arbitrary.formatCheckFailure(result), undefined);
+});
+// #endregion example
 
 const stores: Check = Effect.gen(function* () {
   const store = KeyValueStore.prefix(yield* KeyValueStore.KeyValueStore, "contract:");
@@ -46,32 +67,25 @@ const stores: Check = Effect.gen(function* () {
   yield* expectEqual(yield* store.size, 0);
 });
 
-// Half of an emoji, as in `"👋".slice(0, 1)`, is text in JavaScript but not in Rust. Storing or
-// greeting it crashed the desktop app, while browsers replace it with "�".
-const carriesAnyText: Check = Effect.gen(function* () {
-  const backend = yield* Backend;
+// Half of an emoji, as in `"👋".slice(0, 1)`, is text in JavaScript but not in Rust. Storing it
+// crashed the desktop app, while browsers replace it with "�".
+const storesAnyText: Check = Effect.gen(function* () {
   const store = KeyValueStore.prefix(yield* KeyValueStore.KeyValueStore, "contract:");
-  const arrives = Effect.fn("contract.arrives")(function* (text: string) {
-    const name = `<${text.slice(0, 40)}>`;
-    const { message } = yield* backend.greet(name);
+  const isStored = Effect.fn("contract.isStored")(function* (text: string) {
     yield* store.set(text, text);
     const stored = yield* store.get(text);
-    return (
-      message.toWellFormed() === `Hello, ${name.toWellFormed()}!` &&
-      stored?.toWellFormed() === text.toWellFormed()
-    );
+    return stored?.toWellFormed() === text.toWellFormed();
   });
-  yield* expectEqual(yield* arrives("a\uD83D"), true);
-  const result = yield* Arbitrary.checkEffect(Arbitrary.schema(Schema.String), arrives);
+  yield* expectEqual(yield* isStored("a\uD83D"), true);
+  const result = yield* Arbitrary.checkEffect(Arbitrary.schema(Schema.String), isStored);
   yield* expectEqual(Arbitrary.formatCheckFailure(result), undefined);
   yield* store.clear;
 });
 
 const fetches: Check = Effect.gen(function* () {
-  const { name } = yield* HttpClient.get(`${location.origin}/manifest.webmanifest`).pipe(
-    Effect.flatMap(HttpClientResponse.schemaBodyJson(Schema.Struct({ name: Schema.String }))),
-  );
-  yield* expectEqual(name, "App");
+  const { status, text } = yield* HttpClient.get(`${location.origin}/icons/icon.svg`);
+  yield* expectEqual(status, 200);
+  yield* expectEqual((yield* text).includes("<svg"), true);
 });
 
 const reportsUnreachableServers: Check = HttpClient.get("http://localhost:1").pipe(
@@ -88,9 +102,11 @@ const notifies: Check = Notifications.use((notifications) =>
  * with `pnpm e2e` and in the desktop app with `pnpm e2e:desktop`. Open `/dev/contract` to see it.
  */
 export const contract = {
-  "greets, or explains why not": greets,
+  "says its version": saysItsVersion,
+  "greets, or explains why not": greets, // #example
+  "greets with any text": greetsWithAnyText, // #example
   "stores values": stores,
-  "carries any text": carriesAnyText,
+  "stores any text": storesAnyText,
   "fetches over HTTP": fetches,
   "reports unreachable servers": reportsUnreachableServers,
   "sends notifications": notifies,

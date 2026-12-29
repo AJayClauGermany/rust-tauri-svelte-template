@@ -7,12 +7,18 @@
 
 pub mod outcome;
 
-use app_core::{GreetError, Greeting};
+use app_core::About;
+use app_core::{GreetError, Greeting}; // #example
 use tsify::{Ts, Tsify as _};
 use wasm_bindgen::{JsError, prelude::wasm_bindgen};
 
-use crate::outcome::outcomes;
+/// See `app_core::about`.
+#[wasm_bindgen]
+pub fn about() -> Result<Ts<About>, JsError> {
+    Ok(app_core::about().into_ts()?)
+}
 
+// #region example
 outcomes! {
     /// What `greet` returns.
     GreetOutcome = Result<Greeting, GreetError>;
@@ -23,6 +29,7 @@ outcomes! {
 pub fn greet(name: &str) -> Result<Ts<GreetOutcome>, JsError> {
     Ok(GreetOutcome::from(name.parse().map(|name| app_core::greet(&name))).into_ts()?)
 }
+// #endregion example
 
 /// Runs once, when the module loads. Panics and logs go to the browser's console.
 #[wasm_bindgen(start)]

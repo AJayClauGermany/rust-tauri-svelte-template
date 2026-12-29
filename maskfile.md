@@ -4,7 +4,7 @@ One command for each task, whether it needs pnpm, Cargo or both. [Mask](https://
 
 Some commands take a part, such as `mask check web`. Without one, they cover everything, except that `mask dev` uses the browser.
 
-These commands only call others. Anything longer than a few lines belongs in `scripts/`, and anything the frontend or Rust needs on its own in `package.json` or `.cargo/config.toml`, so that it also works without Mask.
+These commands only call others. Anything longer than a few lines belongs in `scripts/`, and anything the frontend or Rust needs on its own in `package.json` or `.cargo/config.toml`, so that it also works without Mask. Mask only finds this file from the root of the repository, and takes a fixed number of arguments, so call pnpm or Cargo directly to pass others.
 
 ## setup
 
@@ -76,7 +76,7 @@ eval "pnpm --silent --package=@hypothesi/tauri-mcp-cli@0.13.3 dlx tauri-mcp $com
 
 > Look into a page with Chrome's DevTools, such as: mask browser start
 
-Optional. Records what makes a page slow, compares memory and shows requests. AGENTS.md has an example, and `mask browser help` lists the commands. The first run downloads [the tool](https://github.com/ChromeDevTools/chrome-devtools-mcp).
+Optional. Records what makes a page slow, compares memory and shows requests. [docs/running-app.md](docs/running-app.md) has an example, and `mask browser help` lists the commands. The first run downloads [the tool](https://github.com/ChromeDevTools/chrome-devtools-mcp).
 
 ```bash
 eval "pnpm --silent browser $command"
@@ -94,13 +94,15 @@ pnpm --silent dlx @sveltejs/mcp@0.1.31 svelte-autofixer "$file"
 
 ## cli (arguments)
 
-> Run the command-line interface, such as: mask cli "greet Ada"
+> Run the command-line interface, such as: mask cli about
 
-Mask accepts no lists, so quote everything together.
+Mask accepts no lists, so quote several words together.
 
 ```bash
 eval "scripts/env.sh run cargo run --quiet -- $arguments"
 ```
+
+<!-- #region example -->
 
 ## tui
 
@@ -109,6 +111,8 @@ eval "scripts/env.sh run cargo run --quiet -- $arguments"
 ```bash
 scripts/env.sh run cargo tui
 ```
+
+<!-- #endregion example -->
 
 ## env
 
@@ -151,6 +155,7 @@ pnpm fix
 > Check formatting, lints, types, architecture and dependencies
 
 ```bash
+scripts/init.sh check && # #template
 pnpm check && scripts/env.sh check
 ```
 
@@ -222,7 +227,7 @@ pnpm e2e
 
 > Run the end-to-end tests in the desktop app. Linux only, skipped elsewhere
 
-Needs `webkitgtk-webdriver`, called `webkit2gtk-driver` before Ubuntu 26.04. Without a display, it also needs `xvfb`.
+Needs `webkitgtk-webdriver`, called `webkit2gtk-driver` before Ubuntu 26.04. Without a display, it also needs `xvfb`. `WEBKIT_DRIVER` says where the driver is, if not in `/usr/bin`.
 
 ```bash
 if [[ "$(uname)" == Linux && -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
@@ -240,6 +245,8 @@ fi
 pnpm build
 ```
 
+<!-- #region installable -->
+
 ### build web
 
 > Build the web app, into web/build
@@ -247,6 +254,8 @@ pnpm build
 ```bash
 pnpm --filter web build
 ```
+
+<!-- #endregion installable -->
 
 ### build desktop
 
@@ -311,7 +320,7 @@ mise exec cargo:cargo-mutants@27.1.0 -- cargo mutants --package app-core
 
 > Check the proofs in the core, which hold for every input they cover
 
-Optional, and does nothing until there is a proof. [GEN-006](docs/decisions/GEN-006-proofs-before-tests.md) shows how to write one. The first run compiles Kani, and downloads its compiler.
+Optional, and does nothing until there is a proof. [GEN-006](docs/decisions/GEN-006-proofs-before-tests.md) shows how to write one. The first run compiles Kani, and downloads its compiler. `.github/workflows/rust.yml` has the same version.
 
 ```bash
 mise exec cargo:kani-verifier@0.69.0 -- cargo prove
@@ -367,17 +376,48 @@ scripts/docs.sh decide "$domain" "$title"
 
 ## icons
 
-> Regenerate the desktop app's icons from crates/desktop/icon.svg
+> Regenerate all icons from web/static/icons/icon.svg
 
 ```bash
-pnpm --filter desktop icons
+pnpm icons
+```
+
+<!-- #region template -->
+
+## init (name)
+
+> Turn the template into a project, such as: mask init "My Notes" --identifier org.example.my-notes
+
+Sets the names and the icon, and removes the example. If you want another shape, `mask eject` comes first. Needs a clean working tree, so `git restore .` undoes it.
+
+**OPTIONS**
+
+- identifier
+  - flags: --identifier
+  - type: string
+  - desc: Where the desktop app keeps its data. Nobody else may have it, and changing it later loses the data
+- icon
+  - flags: --icon
+  - type: string
+  - desc: A square SVG. Without one, the icon of the template gets another colour
+
+```bash
+scripts/init.sh "$name" "${identifier:-}" "${icon:-}"
 ```
 
 ## eject
 
-> Reduce the template to one half
+> Reduce the template to another shape
 
-Needs a clean working tree, so `git restore .` undoes it. Commands that only the other half needs are removed, and the rest keep working.
+Needs a clean working tree, so `git restore .` undoes it. Commands that the shape does not need are removed, and the rest keep working.
+
+### eject desktop
+
+> Keep the desktop app, without what makes it installable from a browser
+
+```bash
+scripts/eject.sh desktop
+```
 
 ### eject rust
 
@@ -407,3 +447,5 @@ else
   scripts/eject.sh web ${server:+server}
 fi
 ```
+
+<!-- #endregion template -->

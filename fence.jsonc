@@ -20,7 +20,7 @@
       "oauth2.googleapis.com",
       "www.googleapis.com",
 
-      // Documentation. AGENTS.md says where to start reading.
+      // Documentation. docs/sandbox.md says where to start reading.
       "blessed.rs",
       "code.claude.com",
       "developer.mozilla.org",

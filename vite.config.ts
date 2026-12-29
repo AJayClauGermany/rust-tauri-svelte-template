@@ -19,8 +19,10 @@ export default defineConfig({
       "**/bindings.ts",
       "**/wasm/app_wasm*",
       "docs/rules.d.ts",
-      // Only makes sense once it is in place. The Eject workflow checks it there.
+      // #region template
+      // Only makes sense once it is in place. The Template workflow checks it there.
       "scripts/eject/**",
+      // #endregion template
       "web/src/lib/platform/env.ts",
     ],
     // `typeCheck` stays off: it cannot read `.svelte` files, so `svelte-check` does all type checking.
@@ -50,6 +52,10 @@ export default defineConfig({
       "unicorn/no-useless-undefined": "off",
       "unicorn/prefer-top-level-await": "off",
       "eslint/no-underscore-dangle": ["error", { allow: ["_tag"] }],
+      // #region template
+      // Marks what `mask init` removes, see docs/template.md.
+      "eslint/no-inline-comments": ["error", { ignorePattern: "^ #" }],
+      // #endregion template
       // Demands `Readonly<…>` on nearly every callback.
       "typescript/prefer-readonly-parameter-types": "off",
       "vite-plus/prefer-vite-plus-imports": "error",
@@ -93,7 +99,11 @@ export default defineConfig({
         },
       },
       {
-        files: ["web/src/lib/platform/**", "web/src/service-worker/**", "web/src/**/*.test.ts"],
+        files: [
+          "web/src/lib/platform/**",
+          "web/src/service-worker/**", // #installable
+          "web/src/**/*.test.ts",
+        ],
         rules: { "eslint/no-restricted-globals": "off" },
       },
       {

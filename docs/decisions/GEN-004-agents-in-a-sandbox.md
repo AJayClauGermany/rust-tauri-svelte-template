@@ -8,7 +8,7 @@ files: ["fence.jsonc", ".env.schema", "scripts/agent.sh", "scripts/env.sh"]
 
 ## Context
 
-People use different agents with this template, on macOS and Linux. Each agent has its own sandbox or none, and its own settings. Secrets in the shell reach all of them. Rust and TypeScript also need to agree on which environment variables exist.
+People use different agents, on macOS and Linux. Each agent has its own sandbox or none, and its own settings. Secrets in the shell reach all of them. Rust and TypeScript also need to agree on which environment variables exist.
 
 ## Decision
 

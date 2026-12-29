@@ -29,7 +29,15 @@ impl<T, E> From<Result<T, E>> for Outcome<T, E> {
 }
 
 /// Names the result of each function, because wasm-bindgen drops type arguments: it would declare
-/// a function that returns `Outcome<Greeting, GreetError>` as returning `Outcome`.
+/// a function that returns `Outcome<Greeting, GreetError>` as returning `Outcome`. For example:
+///
+/// ```ignore
+/// outcomes! {
+///     /// What `greet` returns.
+///     GreetOutcome = Result<Greeting, GreetError>;
+/// }
+/// ```
+#[macro_export]
 macro_rules! outcomes {
     ($($(#[$attribute:meta])* $name:ident = Result<$ok:ty, $error:ty>;)*) => {$(
         $(#[$attribute])*
@@ -43,4 +51,3 @@ macro_rules! outcomes {
         }
     )*};
 }
-pub(crate) use outcomes;

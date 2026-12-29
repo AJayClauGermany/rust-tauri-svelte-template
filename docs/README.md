@@ -2,16 +2,21 @@
 
 What the app does, why it was built that way, and what is being changed. Agents forget everything between sessions, so whatever is agreed belongs here.
 
-| Question                          | Where                                            | Changed by                       |
-| --------------------------------- | ------------------------------------------------ | -------------------------------- |
-| What does the app do?             | [`openspec/specs`](../openspec/specs)            | Finishing a change               |
-| What are we changing, and why?    | [`openspec/changes`](../openspec/changes)        | `mask change`                    |
-| What did we change before?        | `openspec/changes/archive`                       | Finishing a change               |
-| Why is it built this way?         | [`docs/decisions`](decisions)                    | `mask decide`                    |
-| Where does code go, how to check? | [`AGENTS.md`](../AGENTS.md)                      | Hand, when a tool cannot enforce |
-| How to do what the example lacks? | [`docs/recipes.md`](recipes.md)                  | Hand                             |
-| How to use Nix instead of mise?   | [`docs/nix.md`](nix.md)                          | Hand                             |
-| What can agents be taught?        | [`skill-library`](../skill-library), if you want | Hand                             |
+| Question                           | Where                                                       | Changed by                       |
+| ---------------------------------- | ----------------------------------------------------------- | -------------------------------- |
+| What does the app do?              | [`openspec/specs`](../openspec/specs)                       | Finishing a change               |
+| What are we changing, and why?     | [`openspec/changes`](../openspec/changes)                   | `mask change`                    |
+| What did we change before?         | `openspec/changes/archive`                                  | Finishing a change               |
+| Why is it built this way?          | [`docs/decisions`](decisions)                               | `mask decide`                    |
+| Where does code go, how to check?  | [`AGENTS.md`](../AGENTS.md)                                 | Hand, when a tool cannot enforce |
+| How to do what most apps need?     | [`docs/recipes.md`](recipes.md)                             | Hand <!-- #tauri -->             |
+| How to write which test?           | [`docs/testing.md`](testing.md)                             | Hand                             |
+| How to see what the app does?      | [`docs/running-app.md`](running-app.md)                     | Hand <!-- #web -->               |
+| How to add a variable?             | [`docs/environment-variables.md`](environment-variables.md) | Hand                             |
+| What can agents do in the sandbox? | [`docs/sandbox.md`](sandbox.md)                             | Hand                             |
+| How to use Nix instead of mise?    | [`docs/nix.md`](nix.md)                                     | Hand                             |
+| How to change the template?        | [`docs/template.md`](template.md)                           | Hand <!-- #template -->          |
+| What can agents be taught?         | [`skill-library`](../skill-library), if you want            | Hand                             |
 
 ## Three levels
 
@@ -56,9 +61,9 @@ Without Mask, `scripts/docs.sh` takes the same commands.
 
 - Specs have requirements with examples, and a change to one does not lose any of them (OpenSpec). A feature without specs is only an error once its pull request is no longer a draft.
 - Documents answer everything their template asks, in the right order, with no open questions or unfinished tasks left behind ([GEN-001](decisions/GEN-001-three-levels-of-change.md)).
-- Decisions are complete, and what enforces them still exists ([GEN-002](decisions/GEN-002-recorded-decisions.md)).
+- Decisions are complete, what enforces them still exists, and links in any document lead somewhere ([GEN-002](decisions/GEN-002-recorded-decisions.md)).
 
-It also runs the rules of decisions about code: [GEN-005](decisions/GEN-005-states-in-types.md), [GEN-006](decisions/GEN-006-proofs-before-tests.md), [GEN-007](decisions/GEN-007-exceptions-say-why.md) and [DATA-001](decisions/DATA-001-migrations-only-move-forward.md). They work in any project. To use one elsewhere, copy its two files and `rules.d.ts`.
+It also runs the rules of decisions about code: [GEN-005](decisions/GEN-005-states-in-types.md), [GEN-006](decisions/GEN-006-proofs-before-tests.md), [GEN-007](decisions/GEN-007-exceptions-say-why.md) and [DATA-001](decisions/DATA-001-migrations-only-move-forward.md), which is about SQL. They work in any project. To use one elsewhere, copy its two files and `rules.d.ts`.
 
 No tool can tell whether a document is true, or whether a change should have had one. That is what reviews are for.
 

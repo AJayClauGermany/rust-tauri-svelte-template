@@ -6,6 +6,7 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
+	about: (options?: InvokeOptions) => __TAURI_INVOKE<About>("about", undefined, options),
 	greet: (name: string, options?: InvokeOptions) => typedError<Greeting, GreetError>(__TAURI_INVOKE("greet", { name }, options)),
 	storageGet: (key: string, options?: InvokeOptions) => typedError<string | null, StorageError>(__TAURI_INVOKE("storage_get", { key }, options)),
 	storageSet: (key: string, value: string, options?: InvokeOptions) => typedError<null, StorageError>(__TAURI_INVOKE("storage_set", { key, value }, options)),
@@ -51,6 +52,12 @@ export const tauriEvents = {
 };
 
 /* Types */
+/**  What the app says about itself. */
+export type About = {
+	/**  The version, such as "0.1.0". */
+	version: string,
+};
+
 /**
  *  Why a greeting could not be created.
  * 
