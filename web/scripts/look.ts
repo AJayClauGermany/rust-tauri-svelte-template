@@ -1,5 +1,5 @@
 // Takes screenshots of a page so you can see a change. Names after the path are buttons to click
-// first: `pnpm look "/?mock=greet-fails" Greet`.
+// first: `pnpm look "/?mock=offline" Save`.
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";

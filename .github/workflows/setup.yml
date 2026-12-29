@@ -1,12 +1,23 @@
 name: Setup
 
 # Proves that `mise.toml` sets up a new computer, and that the commands in `maskfile.md` work there.
-# Except for Eject, the other workflows call the tools directly: Mask reports success for a command
-# that was killed, for example because memory ran out.
+# The other workflows call the tools directly: Mask reports success for a command that was killed, for
+# example because memory ran out. They also run the same checks, so a pull request only needs this one
+# if it changes what sets up the computer.
 on:
   push:
     branches: [main]
   pull_request:
+    paths:
+      - .env.schema
+      - .github/workflows/setup.yml
+      - .node-version
+      - fence.jsonc
+      - maskfile.md
+      - mise.toml
+      - package.json
+      - rust-toolchain.toml
+      - scripts/**
 
 permissions:
   contents: read

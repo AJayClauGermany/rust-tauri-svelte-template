@@ -2,19 +2,16 @@ import { expect, test } from "./test.ts";
 
 test("arrives as a finished page", async ({ request }) => {
   const response = await request.get("/");
-  expect(await response.text()).toContain("Greet");
+  expect(await response.text()).toContain("<h1");
 });
 
-test("greets through the server", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByLabel("Name").fill("Ada");
-  await page.getByRole("button", { name: "Greet" }).click();
-  await expect(page.getByRole("status")).toHaveText("Hello, Ada!");
+test("reaches the server", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/^Version \d/u)).toBeVisible();
 });
 
+// During development, the name of a mock that does not exist is an error.
 test("has no development tools", async ({ page }) => {
-  await page.goto("/?mock=greet-fails", { waitUntil: "networkidle" });
-  await page.getByLabel("Name").fill("Ada");
-  await page.getByRole("button", { name: "Greet" }).click();
-  await expect(page.getByRole("status")).toHaveText("Hello, Ada!");
+  await page.goto("/?mock=unknown");
+  await expect(page.getByText(/^Version \d/u)).toBeVisible();
 });

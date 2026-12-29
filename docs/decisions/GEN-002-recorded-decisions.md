@@ -14,6 +14,7 @@ Code shows what was decided, but not why, or what was rejected. Without that, so
 Record a decision in `docs/decisions` when all three are true: it is expensive to reverse, it surprises someone who does not know the reason, and there was a real alternative.
 
 - Decisions are in force once they are on `main`. Reviewing the pull request accepts them.
+- Links in documents lead somewhere, or the reasons are as good as lost.
 - Each one names what enforces it. Prefer the tools listed in AGENTS.md. Write an [archgate](https://cli.archgate.dev) rule only for what none of them can check, such as the documents themselves.
 - To change a decision, write a new one with `supersedes: <ID>` in its header, and move the old one to `docs/decisions/superseded`. Agents then only find those in force. An ID is never used again.
 
@@ -30,4 +31,4 @@ Record a decision in `docs/decisions` when all three are true: it is expensive t
 
 ## Enforced by
 
-- `docs/decisions/GEN-002-recorded-decisions.rules.ts` checks that decisions are complete, and name files that exist.
+- `docs/decisions/GEN-002-recorded-decisions.rules.ts` checks that decisions are complete, and name files that exist. It also checks the links in every document but those of finished changes, which describe how things were.

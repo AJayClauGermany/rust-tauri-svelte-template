@@ -5,7 +5,7 @@ import { KeyValueStore } from "effect/persistence";
 import type { PlatformLayer } from "../platform.ts";
 import { WebBackend } from "./backend.ts";
 import { WebNotifications } from "./notifications.ts";
-import { ServiceWorker } from "./service-worker.ts";
+import { ServiceWorker } from "./service-worker.ts"; // #installable
 
 /** Any browser, including the installed web app. */
 export const WebPlatform: PlatformLayer = Layer.mergeAll(
@@ -13,5 +13,5 @@ export const WebPlatform: PlatformLayer = Layer.mergeAll(
   WebNotifications,
   FetchHttpClient.layer,
   KeyValueStore.layerStorage(() => localStorage),
-  ServiceWorker,
+  ServiceWorker, // #installable
 );

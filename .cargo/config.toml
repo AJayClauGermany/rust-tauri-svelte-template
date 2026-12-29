@@ -4,8 +4,10 @@ lint = "clippy --all-targets --all-features -- -D warnings"
 lint-all = "clippy --workspace --all-targets --all-features -- -D warnings"
 # Checks the proofs in the core, if there are any. Needs `cargo install --locked kani-verifier`.
 prove = "kani --package app-core --output-format terse -Z loop-contracts -Z unstable-options --harness-timeout 5m"
+# #region example
 # Runs the terminal interface.
 tui = "run --package app-cli --features tui -- tui"
+# #endregion example
 # Checks the code that also runs in the browser, for the browser.
 lint-wasm = "clippy --package app-wasm --lib --target wasm32-unknown-unknown -- -D warnings"
 # Builds the WebAssembly package that the frontend uses.

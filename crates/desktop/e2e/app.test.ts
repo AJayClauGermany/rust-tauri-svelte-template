@@ -24,6 +24,7 @@ describe.skipIf(unavailable !== undefined)(`desktop app (${unavailable ?? "avail
     expect(results).toEqual((results as string[]).filter((result) => result.startsWith("ok:")));
   });
 
+  // #region example
   test("keeps data after a restart", async () => {
     await withApp(async ({ evaluate }) => {
       await evaluate(`
@@ -42,4 +43,5 @@ describe.skipIf(unavailable !== undefined)(`desktop app (${unavailable ?? "avail
       expect(await evaluate(`return document.querySelector("input")?.value || null`)).toBe("Ada");
     });
   });
+  // #endregion example
 });

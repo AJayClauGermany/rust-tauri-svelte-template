@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
-# Reduces this template to one half:
+# Reduces this template to another shape:
 #
+#   scripts/eject.sh desktop      keep the desktop app, without what makes it installable from a browser
 #   scripts/eject.sh rust         keep the crates that do not need Tauri
 #   scripts/eject.sh web          keep web/, as a static site with SvelteKit
 #   scripts/eject.sh web server   keep web/, with SvelteKit as its server
 #   scripts/eject.sh web remote   the same, called through SvelteKit's experimental remote functions
 #
-# `scripts/eject/` holds what SvelteKit needs instead of Rust. It replaces files with the same path.
+# `scripts/eject/` holds files that replace those with the same path, such as what SvelteKit needs
+# instead of Rust. `scripts/regions.sh` removes parts of files. docs/template.md explains both.
 #
 # Needs a clean working tree, so `git restore .` undoes it. Keeps `mise.toml` and `maskfile.md`, without
-# the tools and commands that only the other half needs.
+# the tools and commands that the shape does not need. `scripts/init.sh` comes next.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 target="${1:-}"
 kind="${2:-static}"
 case "$target $kind $#" in
-  "rust static 1" | "web static "[12] | "web server 2" | "web remote 2") ;;
+  "desktop static 1" | "rust static 1" | "web static "[12] | "web server 2" | "web remote 2") ;;
   *)
-    echo "usage: scripts/eject.sh rust | web [static|server|remote]" >&2
+    echo "usage: scripts/eject.sh desktop | rust | web [static|server|remote]" >&2
     exit 2
     ;;
 esac
@@ -47,24 +49,50 @@ edit_command() { # edit_command drop|describe|run <command> [text]
       skipping = 0
     }
     current && action == "describe" && /^> / { print "> " ENVIRON["text"]; next }
-    !dropping && !skipping
+    # The marks of `scripts/regions.sh` stay, or one would be left without the other.
+    (!dropping && !skipping) || /^<!-- #(end)?region /
     END { exit !found }
-  ' maskfile.md)"
+  ' maskfile.md)" || {
+    echo "error: maskfile.md has no command called $2" >&2
+    exit 1
+  }
   printf '%s\n' "$commands" >maskfile.md
 }
 # Removes commands, including their parts.
 drop() { for name in "$@"; do edit_command drop "$name"; done; }
 
-drop eject icons inspect "build desktop" "e2e desktop" "dev desktop"
-sed -i.bak '/^# What Tauri needs/,/^$/{/./d;}' mise.toml
-# `shell.nix` adapts by itself, but not what CI runs in it.
-sed -i.bak '/mask e2e desktop/,/if:/d' .github/workflows/nix.yml
+drop eject
+if [[ "$target" != desktop ]]; then
+  drop inspect "build desktop" "e2e desktop" "dev desktop"
+  sed -i.bak '/^# What Tauri needs/,/^$/{/./d;}' mise.toml
+  # `shell.nix` adapts by itself, but not what CI runs in it.
+  sed -i.bak '/mask e2e desktop/,/if:/d' .github/workflows/nix.yml
+  rm -rf ./.github/drafts ./docs/recipes.md
+  rm -f ./.github/workflows/builds.yml ./.github/workflows/desktop.yml ./.github/workflows/platforms.yml
+fi
 
-if [[ "$target" == rust ]]; then
-  drop dev logs slow browser review e2e look "check web" "test web" "build web"
+if [[ "$target" == desktop ]]; then
+  scripts/regions.sh drop installable
+  edit_command describe dev "Run the interface in a browser, for development, at http://localhost:5173"
+  edit_command describe build "Build the desktop app and its installers, into target/release/bundle"
+  rm -rf ./web/src/service-worker
+  rm -f ./web/scripts/service-worker.ts ./web/scripts/icons.ts ./web/e2e/build.spec.ts ./web/e2e/test.ts \
+    ./web/src/lib/platform/web/service-worker.ts ./web/static/manifest.webmanifest ./web/static/icons/*.png
+  cp -R scripts/eject/desktop/. .
+  # Only what the desktop app uses. Tests and `mask dev` still run the core as WebAssembly.
+  pnpm pkg set 'scripts.build=vp run --filter desktop build' 'scripts.icons=vp run --filter desktop icons'
+  pnpm --filter web pkg set 'scripts.check=svelte-check --tsconfig tsconfig.svelte.json --fail-on-warnings && effect-tsgo diagnostics --strict --project tsconfig.json'
+  pnpm --filter web pkg delete scripts.icons
+  sed -i.bak 's|"src/service-worker", ||' web/tsconfig.json
+  rm -f ./web/tsconfig.json.bak
+  pnpm exec vp fmt
+elif [[ "$target" == rust ]]; then
+  scripts/regions.sh drop web tauri installable
+  drop icons dev logs slow browser review e2e look "check web" "test web"
   edit_command run fix "cargo fmt --all"
   edit_command describe fix "Format everything"
-  edit_command run check "mask check rust && mask check docs && scripts/env.sh check"
+  edit_command run check "scripts/init.sh check && # #template
+mask check rust && mask check docs && scripts/env.sh check"
   edit_command run "check rust" "cargo fmt --check && cargo lint && cargo shear && cargo deny check"
   edit_command describe "check rust" "Check the Rust code"
   edit_command run test "mask test rust"
@@ -84,12 +112,11 @@ if [[ "$target" == rust ]]; then
   fi
   rm -rf ./web ./crates/desktop ./crates/wasm ./node_modules ./.vite-hooks
   rm -f ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./vite.config.ts ./.node-version ./.fallowrc.jsonc
-  rm -rf ./.github/drafts
-  rm -f ./.github/workflows/web.yml ./.github/workflows/desktop.yml ./.github/workflows/platforms.yml ./.github/workflows/eject.yml
+  rm -f ./.github/workflows/web.yml
   # Without `package.json`, mise installs what `scripts/docs.sh` needs.
   sed -i.bak "s|^\[tools\]|&\nnode = \"$node\"\n\"npm:@fission-ai/openspec\" = \"$openspec\"\n\"npm:archgate\" = \"$archgate\"|" mise.toml
   sed -i.bak '/setup-vp/,/cache: true/d; s|vp run docs:check|scripts/docs.sh check|; s|^\( *\)# Installs.*|\1- uses: jdx/mise-action@v5\n\1  with:\n\1    install_args: node npm:@fission-ai/openspec npm:archgate|' .github/workflows/docs.yml
-  rm -f ./docs/tsconfig.json ./.github/workflows/docs.yml.bak
+  rm -f ./docs/running-app.md ./docs/tsconfig.json ./.github/workflows/docs.yml.bak
   # These are about how the frontend and the core fit together.
   rm -f ./docs/decisions/ARCH-*.md
   # Nothing runs in a browser any more.
@@ -104,6 +131,7 @@ if [[ "$target" == rust ]]; then
   rm -f ./.cargo/config.toml.bak ./rust-toolchain.toml.bak ./Cargo.toml.bak ./deny.toml.bak
   cargo update --workspace # drops the removed crates from Cargo.lock
 else
+  scripts/regions.sh drop rust tauri
   drop cli tui sql mutants prove "check rust" "test rust" "build cli"
   edit_command run e2e "mask e2e web"
   edit_command describe e2e "Run the end-to-end tests in a browser"
@@ -117,17 +145,18 @@ else
   rm -rf ./crates ./.cargo ./.config ./target ./scripts/sql.sh
   rm -f ./docs/decisions/ARCH-001-* ./docs/decisions/ARCH-003-*
   rm -f ./Cargo.toml ./Cargo.lock ./clippy.toml ./deny.toml ./rust-toolchain.toml ./rustfmt.toml
-  rm -rf ./.github/drafts
-  rm -f ./.github/workflows/rust.yml ./.github/workflows/desktop.yml ./.github/workflows/platforms.yml ./.github/workflows/eject.yml
+  rm -f ./.github/workflows/rust.yml
   rm -rf ./web/src/lib/platform/tauri ./web/src/lib/platform/web/wasm
   rm -f ./web/src/lib/platform/command.ts ./web/scripts/wasm.ts
   sed -i.bak 's/"tauri", "web"/"web"/; s/, "allowTypeOnly": \["tauri"\]//; /[tT]auri/d; /Generated for every command/d; /what only the desktop app/d' .fallowrc.jsonc
-  sed -i.bak 's|, "web/src/lib/platform/web/wasm/\*\*"||; s|"scripts/eject/\*\*"||' .fallowrc.jsonc
+  sed -i.bak '/web\/wasm/d' .fallowrc.jsonc
   # SvelteKit takes over from `index.html` and `main.ts`.
   rm -f ./web/index.html ./web/src/main.ts ./web/scripts/service-worker.ts
-  sed -i.bak 's|"web/src/main.ts"|"web/src/routes/dev/contract/+page.ts"|; /Only makes sense once it is in place/d; /scripts\/eject/d' vite.config.ts
+  sed -i.bak 's|"web/src/main.ts"|"web/src/routes/dev/contract/+page.ts"|' vite.config.ts
   mkdir -p web/src/routes
   mv web/src/App.svelte web/src/routes/+page.svelte
+  sed 's|"./App.svelte"|"./+page.svelte"|' web/src/App.test.ts >web/src/routes/page.test.ts
+  rm web/src/App.test.ts
   cp -R scripts/eject/kit/. .
   if [[ "$kind" == remote ]]; then
     cp -R scripts/eject/server/. .
@@ -149,14 +178,16 @@ else
     adapter=@sveltejs/adapter-static@^4.0.0
   fi
   rm -f ./vite.config.ts.bak ./.fallowrc.jsonc.bak ./web/tsconfig.json.bak ./web/src/lib/greeting/Greeter.svelte.bak
+  # `about` says it. With Rust, the version is in `Cargo.toml`.
+  pnpm --filter web pkg set version=0.1.0
   pnpm pkg delete scripts.desktop scripts.bindings 'scripts["e2e:desktop"]'
   pnpm --filter web remove @tauri-apps/api @tauri-apps/plugin-http @tauri-apps/plugin-notification
   pnpm --filter web pkg set 'scripts.prepare=svelte-kit sync'
   pnpm --filter web add --save-dev @sveltejs/kit@^3.0.0 "$adapter"
   pnpm --filter web exec svelte-kit sync
-  pnpm exec vp fmt web
+  pnpm exec vp fmt
 fi
 
 rm -f ./mise.toml.bak ./fence.jsonc.bak ./.env.schema.bak ./.github/workflows/setup.yml.bak ./.github/workflows/nix.yml.bak
-rm -rf ./scripts/eject ./scripts/eject.sh ./docs/recipes.md
-echo "Done. README.md and AGENTS.md still describe the full template; trim them to match."
+rm -rf ./scripts/eject ./scripts/eject.sh
+echo "Done. Look at it with git status, run mask check, and commit it. Then run mask init."

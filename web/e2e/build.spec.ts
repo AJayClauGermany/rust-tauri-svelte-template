@@ -6,9 +6,7 @@ test("works offline after the first visit", async ({ context, page }) => {
   await context.setOffline(true);
 
   await page.goto("/?from=offline");
-  await page.getByLabel("Name").fill("Ada");
-  await page.getByRole("button", { name: "Greet" }).click();
-  await expect(page.getByRole("status")).toHaveText("Hello, Ada!");
+  await expect(page.getByText(/^Version \d/u)).toBeVisible();
 });
 
 test("can be installed", async ({ context, page }) => {
@@ -20,9 +18,8 @@ test("can be installed", async ({ context, page }) => {
   expect(installabilityErrors.map(({ errorId }) => errorId)).toEqual(["in-incognito"]);
 });
 
+// During development, the name of a mock that does not exist is an error.
 test("has no development tools", async ({ page }) => {
-  await page.goto("/?mock=greet-fails");
-  await page.getByLabel("Name").fill("Ada");
-  await page.getByRole("button", { name: "Greet" }).click();
-  await expect(page.getByRole("status")).toHaveText("Hello, Ada!");
+  await page.goto("/?mock=unknown");
+  await expect(page.getByText(/^Version \d/u)).toBeVisible();
 });

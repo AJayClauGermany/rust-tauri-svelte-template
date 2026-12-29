@@ -21,12 +21,27 @@ export interface Greeting {
 export type GreetOutcome = Outcome<Greeting, GreetError>;
 
 /**
+ * What the app says about itself.
+ */
+export interface About {
+    /**
+     * The version, such as "0.1.0".
+     */
+    version: string;
+}
+
+/**
  * Why a greeting could not be created.
  *
  * Serialised with a `_tag` field so the frontend can use it as an Effect error unchanged.
  */
 export type GreetError = { _tag: "EmptyName" } | { _tag: "NameTooLong"; max: number };
 
+
+/**
+ * See `app_core::about`.
+ */
+export function about(): About;
 
 /**
  * See `app_core::greet`.
@@ -42,6 +57,7 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly about: () => [number, number, number];
     readonly greet: (a: number, b: number) => [number, number, number];
     readonly start: () => void;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;

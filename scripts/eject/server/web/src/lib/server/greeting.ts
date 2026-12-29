@@ -4,7 +4,7 @@ import type { Greeting, Refusal } from "../platform/backend.ts";
 
 const MAX_NAME_LENGTH = 50;
 
-/** Example feature: replace it with your own. SvelteKit keeps this folder out of the browser. */
+/** Example feature: `mask init` removes it. */
 export const greet = (input: string): Effect.Effect<Greeting, Refusal> => {
   const name = input.trim();
   if (name === "") {

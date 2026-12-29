@@ -3,7 +3,10 @@
   "$schema": "./node_modules/fallow/schema.json",
   // Run by archgate, and by `mask dev`.
   "entry": ["docs/decisions/*.rules.ts", "web/scripts/log.ts"],
-  "ignorePatterns": ["scripts/eject/**", "web/src/lib/platform/web/wasm/**"],
+  "ignorePatterns": [
+    "scripts/eject/**", // #template
+    "web/src/lib/platform/web/wasm/**",
+  ],
   "ignoreFindings": [
     // Used by the shadcn-svelte components that you add, and so is `tailwind-variants`.
     "web/src/lib/utils.ts",
@@ -12,7 +15,11 @@
   ],
   // Generated for every command, whether used or not.
   "ignoreExports": [{ "file": "web/src/lib/platform/tauri/bindings.ts", "exports": ["*"] }],
-  "ignoreDependencies": ["tailwind-variants"],
+  "ignoreDependencies": [
+    "tailwind-variants",
+    // For component tests, which a new project does not have yet.
+    "@testing-library/user-event",
+  ],
   "boundaries": {
     // Files belong to the first zone that matches.
     "zones": [

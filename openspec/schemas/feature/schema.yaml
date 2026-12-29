@@ -19,7 +19,7 @@ artifacts:
       - **Left out**: what a reader might expect, but this does not do.
       - **Question**: the riskiest thing we do not know yet. The design has to answer it.
       - **Capabilities**: which specs are new and which change, by their folder in `openspec/specs`.
-        Name a capability after what the app does, such as `greeting`, not after this change.
+        Name a capability after what the app does, such as `search`, not after this change.
 
       If nothing changes for the people or programs that use the app, write "None" under
       Capabilities and add `skip_specs: true` to `.openspec.yaml`.

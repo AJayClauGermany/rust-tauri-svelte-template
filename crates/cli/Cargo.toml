@@ -1,6 +1,6 @@
 [package]
 name = "app-cli"
-description = "Command-line interface to app-core, with an optional terminal interface."
+description = "Command-line interface to app-core."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,20 +11,24 @@ publish.workspace = true
 name = "app"
 path = "src/main.rs"
 
+# #region example
 [features]
 # Adds `app tui`, a full-screen terminal interface.
 tui = ["dep:ratatui", "dep:tui-input"]
+# #endregion example
 
 [dependencies]
 anyhow = "1.0.105"
 app-core.workspace = true
 clap = { version = "4.6.10", features = ["derive"] }
-ratatui = { version = "0.30.2", optional = true }
+ratatui = { version = "0.30.2", optional = true } # #example
 tracing-subscriber.workspace = true
-tui-input = { version = "0.15.6", optional = true }
+tui-input = { version = "0.15.6", optional = true } # #example
 
+# #region example
 [dev-dependencies]
 insta = "1.49.0"
+# #endregion example
 
 [lints]
 workspace = true

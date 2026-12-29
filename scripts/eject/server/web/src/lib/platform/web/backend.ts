@@ -1,14 +1,25 @@
 import { Effect, Layer } from "effect";
-import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import { HttpClient, HttpClientResponse } from "effect/http";
+import { HttpClientRequest } from "effect/http"; // #example
 
-import { Backend, type GreetError, Greeting, Refusal } from "../backend.ts";
+import { About, Backend } from "../backend.ts";
+import { type GreetError, Greeting, Refusal } from "../backend.ts"; // #example
 
-const unreachable: GreetError = { _tag: "Unreachable" };
+const unreachable: GreetError = { _tag: "Unreachable" }; // #example
 
 /** Calls the server, see `routes/api`. */
 export const WebBackend = Layer.effect(
   Backend,
   Effect.map(HttpClient.HttpClient, (client) => ({
+    // Whoever sees the page has just reached the server, so failing is not expected.
+    about: client
+      .get("/api/about")
+      .pipe(
+        Effect.flatMap(HttpClientResponse.schemaBodyJson(About)),
+        Effect.orDie,
+        Effect.withSpan("WebBackend.about"),
+      ),
+    // #region example
     greet: Effect.fn("WebBackend.greet")(function* (name: string) {
       const request = HttpClientRequest.post("/api/greet").pipe(
         HttpClientRequest.bodyJsonUnsafe({ name }),
@@ -27,5 +38,6 @@ export const WebBackend = Layer.effect(
         Effect.mapError((): GreetError => unreachable),
       );
     }),
+    // #endregion example
   })),
 );
