@@ -83,7 +83,7 @@ What it does not cover: an agent can read most other files in your home folder, 
 - **The running app reports back:** `mask logs` shows errors from the page, Rust and the build in one place, and `mask slow` says how long each operation took and how often it failed. Slow interactions and SQL are logged too, and a profiling build works with samply. `pnpm dev` runs the app without writing any of it down.
 - **More when you ask for it:** `mask inspect` lets an agent see and click in the real desktop app, `mask browser` finds what makes a page slow, and `mask review` comments on a Svelte component. None of them is installed until its first use.
 - **No drift:** the TypeScript types come from the Rust types, with tauri-specta for the desktop and tsify for the web. SQL is checked against the migrations while compiling. Clippy keeps anything browsers lack out of the core.
-- **Tests at every level:** cargo-nextest for Rust, Vitest for components in a real browser, Playwright for the web app without Tauri, and WebDriver for the real desktop app. CI also compiles the app for macOS and Windows.
+- **Tests at every level:** cargo-nextest for Rust, Vitest for components in a real browser, Playwright for the web app without Tauri, and WebDriver for the real desktop app. Property tests try random actions, text and storage operations, and snapshots show what each state of a component looks like to a screen reader. CI also compiles the app for macOS and Windows.
 
 `tauri-specta` and `specta` are release candidates, so their versions are pinned exactly.
 

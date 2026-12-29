@@ -36,7 +36,7 @@ Everything else, including components, uses these services. Never check for Taur
 1. Write the logic in `crates/core`. Make invalid values impossible to create, like `Name` in `greeting.rs`, so that only parsing can fail. Types that reach the frontend copy the derives of `Greeting`. Error enums also derive `thiserror::Error` and use `#[serde(tag = "_tag")]`, which makes them Effect errors in TypeScript.
 2. Expose it twice, in one line each: as a command in `crates/desktop/src/commands.rs`, registered in `ipc()` in `lib.rs`, and as a function in `crates/wasm/src/lib.rs`.
 3. Run `mask bindings` to regenerate the TypeScript types. Never edit them.
-4. Add the method to `platform/backend.ts`, then to `backend.ts` in `platform/tauri` and `platform/web`. Type checking fails if either disagrees with Rust.
+4. Add the method to `platform/backend.ts`, then to `backend.ts` in `platform/tauri` and `platform/web`. Type checking fails if either disagrees with Rust. On the desktop, call `toWellFormed()` on text, because Rust rejects half an emoji.
 5. Add a check to `contract.ts` if the feature uses a new kind of input or output.
 
 [docs/recipes.md](docs/recipes.md) shows what the example does not: structs, calls that cannot fail, progress, binary data, crates that only the desktop can use, and where state belongs.
@@ -71,10 +71,16 @@ When something can go wrong, use the first of these that works:
 2. **Generated or checked code.** TypeScript types come from Rust, and `sqlx::query!` checks SQL against the migrations.
 3. **A rule.** To forbid something, extend a tool below instead of writing it down here.
 4. **A proof**, for logic that types cannot express. If there are few enough inputs, a test that tries them all is one. For calculations in Rust, Kani covers every input, with `mask prove`. Say which inputs it covers. [GEN-006](docs/decisions/GEN-006-proofs-before-tests.md) shows when it is worth it.
-5. **A unit test**, for the edge cases that are left. If examples are hard to choose, let `it.prop` from `@effect/vitest` choose them in TypeScript.
-6. **An integration or end-to-end test, only for a bug that happened.** Reproduce the bug first and see the test fail. Say in a comment what went wrong. Do not add one for a new feature: the contract already covers the way to Rust.
+5. **A property test**, for what must always hold, but has too many inputs to try or prove: text, lists, and actions in any order. It tries random inputs, and shows the one that failed. Use `it.prop` from `@effect/vitest`, or `proptest` in Rust. `Greeter.test.ts` and the contract in `crates/storage` are examples.
+6. **A snapshot**, for the few states that a person should look at, such as each scenario in `web/src/lib/mocks`. Components use `toMatchAriaInlineSnapshot`, which shows what a screen reader finds instead of classes. Rust uses `insta`.
+7. **A unit test**, for the edge cases that are left.
+8. **An integration or end-to-end test, only for a bug that happened.** Reproduce the bug first and see the test fail. Say in a comment what went wrong. Do not add one for a new feature: the contract already covers the way to Rust.
 
 Tests describe behaviour through the public interface, so that rewriting the inside does not break them. Never assert which functions were called. Delete a test once a type or rule makes its failure impossible.
+
+Random inputs only find what they are likely to reach. Break the code on purpose and see the property fail, several times. If it does not, make inputs that collide more often, such as few different keys, or longer lists of actions. A failing test prints how to repeat it: a `Replay` value in TypeScript, for `arbitrary: { replay }`, and a file in `proptest-regressions` in Rust, which you commit.
+
+After an intended change, update component snapshots with `pnpm --filter web test -u`, and review the difference like code. A snapshot that nobody reads proves nothing.
 
 | Rule                                                                 | Enforced by                 | Where to change it              |
 | -------------------------------------------------------------------- | --------------------------- | ------------------------------- |

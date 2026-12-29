@@ -84,12 +84,8 @@ impl Store for SqliteStore {
 mod tests {
     use super::*;
 
-    #[tokio::test]
-    async fn fulfils_the_contract() {
-        let directory = tempfile::tempdir().unwrap();
-        let path = directory.path().join("nested/storage.db");
-        crate::contract::check(async || SqliteStore::open(&path).await)
-            .await
-            .unwrap();
+    #[test]
+    fn fulfils_the_contract() {
+        crate::contract::check(async |path| SqliteStore::open(path).await);
     }
 }

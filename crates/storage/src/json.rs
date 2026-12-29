@@ -90,13 +90,9 @@ async fn write_atomically(path: &Path, contents: &[u8]) -> io::Result<()> {
 mod tests {
     use super::*;
 
-    #[tokio::test]
-    async fn fulfils_the_contract() {
-        let directory = tempfile::tempdir().unwrap();
-        let path = directory.path().join("nested/storage.json");
-        crate::contract::check(async || JsonStore::open(&path).await)
-            .await
-            .unwrap();
+    #[test]
+    fn fulfils_the_contract() {
+        crate::contract::check(async |path| JsonStore::open(path).await);
     }
 
     #[tokio::test]

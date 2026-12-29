@@ -55,7 +55,15 @@ export default defineConfig({
       "vite-plus/prefer-vite-plus-imports": "error",
       "vitest/no-standalone-expect": [
         "error",
-        { additionalTestBlockFunctions: ["it.effect", "it.live"] },
+        {
+          additionalTestBlockFunctions: [
+            "it.effect",
+            "it.live",
+            "it.prop",
+            "it.effect.prop",
+            "it.live.prop",
+          ],
+        },
       ],
     },
     overrides: [

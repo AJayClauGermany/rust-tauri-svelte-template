@@ -1,4 +1,4 @@
-import { Effect, Equal, Schema } from "effect";
+import { Arbitrary, Effect, Equal, Schema } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import { KeyValueStore } from "effect/persistence";
 
@@ -46,6 +46,27 @@ const stores: Check = Effect.gen(function* () {
   yield* expectEqual(yield* store.size, 0);
 });
 
+// Half of an emoji, as in `"👋".slice(0, 1)`, is text in JavaScript but not in Rust. Storing or
+// greeting it crashed the desktop app, while browsers replace it with "�".
+const carriesAnyText: Check = Effect.gen(function* () {
+  const backend = yield* Backend;
+  const store = KeyValueStore.prefix(yield* KeyValueStore.KeyValueStore, "contract:");
+  const arrives = Effect.fn("contract.arrives")(function* (text: string) {
+    const name = `<${text.slice(0, 40)}>`;
+    const { message } = yield* backend.greet(name);
+    yield* store.set(text, text);
+    const stored = yield* store.get(text);
+    return (
+      message.toWellFormed() === `Hello, ${name.toWellFormed()}!` &&
+      stored?.toWellFormed() === text.toWellFormed()
+    );
+  });
+  yield* expectEqual(yield* arrives("a\uD83D"), true);
+  const result = yield* Arbitrary.checkEffect(Arbitrary.schema(Schema.String), arrives);
+  yield* expectEqual(Arbitrary.formatCheckFailure(result), undefined);
+  yield* store.clear;
+});
+
 const fetches: Check = Effect.gen(function* () {
   const { name } = yield* HttpClient.get(`${location.origin}/manifest.webmanifest`).pipe(
     Effect.flatMap(HttpClientResponse.schemaBodyJson(Schema.Struct({ name: Schema.String }))),
@@ -69,6 +90,7 @@ const notifies: Check = Notifications.use((notifications) =>
 export const contract = {
   "greets, or explains why not": greets,
   "stores values": stores,
+  "carries any text": carriesAnyText,
   "fetches over HTTP": fetches,
   "reports unreachable servers": reportsUnreachableServers,
   "sends notifications": notifies,

@@ -19,6 +19,7 @@ const mockBackend = (methods: Partial<Backend["Service"]>) =>
 const scenarios = {
   "greet-pending": mockBackend({ greet: () => Effect.never }),
   "greet-fails": mockBackend({ greet: () => Effect.fail({ _tag: "NameTooLong", max: 3 }) }),
+  "greet-crashes": mockBackend({ greet: () => Effect.die("a bug in the backend") }),
   "notifications-blocked": Layer.succeed(Notifications, {
     send: () => Effect.fail(new NotificationsBlocked()),
   }),
