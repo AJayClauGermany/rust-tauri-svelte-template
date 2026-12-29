@@ -111,6 +111,7 @@ if [[ -d crates/desktop ]]; then
   \"mainBinaryName\": \"$program\","
   replace crates/desktop/tauri.conf.json '"com.example.app"' "\"$identifier\""
   replace crates/desktop/tauri.conf.json '"title": "App"' "\"title\": \"$name\""
+  replace crates/desktop/tauri.conf.json '"shortDescription": "App"' "\"shortDescription\": \"$name\""
 elif [[ -d crates/cli ]]; then
   # Without a desktop app, this is what people install.
   replace crates/cli/Cargo.toml 'name = "app"' "name = \"$program\""
@@ -153,5 +154,6 @@ fi
 
 echo "Done. Look at it with git status, run mask check, and commit it. Then:"
 echo "- Say in README.md what it does, and for whom."
+[[ ! -d crates/desktop ]] || echo "- Say the same in shortDescription of crates/desktop/tauri.conf.json. Menus and installers show it."
 [[ ! -d web || -n "$icon" ]] || echo "- Replace web/static/icons/icon.svg, and run: mask icons"
 [[ ! -d crates/desktop ]] || echo "- Narrow the addresses in crates/desktop/capabilities/default.json to those the app calls."
