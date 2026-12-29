@@ -53,7 +53,7 @@ What apps need next, after the one call that every project starts with. Most of 
    }
    ```
 
-4. In `backend.ts` of `platform/tauri`. Rust rejects half an emoji, so call `toWellFormed` on text. `platform/web` does not need that:
+4. In `backend.ts` of `platform/tauri`. Rust rejects half an emoji, so call `toWellFormed` on text. Browsers do the same for a plain `&str`, so `platform/web` does not need it here:
 
    ```ts
    greet: (name) => call("greet", () => commands.greet(name.toWellFormed())),
@@ -69,6 +69,8 @@ What apps need next, after the one call that every project starts with. Most of 
 ## Structs, lists and enums
 
 Types that go to the frontend copy the derives of `About`. Types that come from it work the same way, as arguments of the command. For the browser, the function in `crates/wasm` takes `Ts<T>` and calls `to_rust()`, see [`lib.rs`](https://github.com/AJayClauGermany/audio-noter/blob/f8daaf621da13cd259d58b4ddef18840f632925a7ea827489d0826135c3bdb4c/crates/wasm/src/lib.rs).
+
+Text inside them travels as JSON, so half an emoji there also crashes in browsers. Write a function in `platform/backend.ts` that calls `toWellFormed` on what people type in, and use it in `backend.ts` of both platforms. Let `contract.ts` send `"a\uD83D"` to prove it.
 
 ## Where state belongs
 
