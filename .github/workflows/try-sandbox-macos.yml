@@ -16,40 +16,9 @@ jobs:
         with:
           bootstrap: true
           bootstrap_args: --yes
-      - name: Warm up outside of the sandbox
-        run: pnpm --filter web exec playwright install --only-shell chromium && pnpm look /
-      - name: Try
-        run: |
-          set +e
-          cp web/playwright.config.ts fence.jsonc "$RUNNER_TEMP"
-          run() { # run <name> <command>...
-            local name="$1"; shift
-            "$@" >"$RUNNER_TEMP/out" 2>&1; local code=$?
-            echo "TRY $name: exit $code"
-            [[ $code == 0 ]] || grep -E "FATAL|✘|FAIL |Error:|passed|failed|ERROR" "$RUNNER_TEMP/out" | cut -c1-260 | sort | uniq -c | sort -rn | head -12
-          }
-          suite() {
-            run "$1 look" "${@:2}" scripts/agent.sh pnpm look /
-            run "$1 test" "${@:2}" scripts/agent.sh pnpm -C web test
-            run "$1 e2e" "${@:2}" scripts/agent.sh pnpm -C web e2e
-          }
-          echo "=== headless shell"
-          sed -i '' 's/"com.google.chrome.for.testing.MachPortRendezvousServer.\*"/"org.chromium.Chromium.MachPortRendezvousServer.*"/' fence.jsonc
-          sed -i '' 's/channel: "chromium"/channel: "chromium-headless-shell"/; s/\["--disable-features=PartitionAllocMemoryTagging"\]/[]/' web/playwright.config.ts
-          suite shell env
-          sed -i '' '/MAC_CHROMIUM_TMPDIR/d; /BREAKPAD_DUMP_LOCATION/d' web/playwright.config.ts
-          sed -i '' '/child_port_handshake/d' fence.jsonc
-          git diff --stat; run "shell, nothing else, look" scripts/agent.sh pnpm look /
-          run "shell, nothing else, test" scripts/agent.sh pnpm -C web test
-          echo "=== full browser, wrapped sandbox-exec"
-          cp "$RUNNER_TEMP/playwright.config.ts" web/; cp "$RUNNER_TEMP/fence.jsonc" .
-          sed -i '' 's/\["--disable-features=PartitionAllocMemoryTagging"\]/[]/' web/playwright.config.ts
-          mkdir -p "$RUNNER_TEMP/bin"
-          cat >"$RUNNER_TEMP/bin/sandbox-exec" <<'SH'
-          #!/bin/bash
-          [[ "$1" == -p ]] || exit 2
-          exec /usr/bin/sandbox-exec -p "$2"$'\n(allow sysctl-read (sysctl-name "kern.hv_vmm_present"))' "${@:3}"
-          SH
-          chmod +x "$RUNNER_TEMP/bin/sandbox-exec"
-          suite wrapped env PATH="$RUNNER_TEMP/bin:$PATH"
-          git checkout -q .
+      - run: scripts/agent.sh --check
+      - run: scripts/agent.sh mask look /
+      - run: scripts/agent.sh mask test web
+      - run: ls -la web/.screenshots && test "$(ls web/.screenshots/*.png | wc -l)" -eq 4
+      - name: The full browser outside of the sandbox
+        run: pnpm e2e
