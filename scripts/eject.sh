@@ -138,7 +138,7 @@ else
   edit_command describe build "Build the web app for release"
   edit_command run bindings "scripts/env.sh generate"
   edit_command describe bindings "Regenerate the types after changing .env.schema"
-  sed -i.bak '/rust-cache/d; /mask sql/d; /^env:/,/^$/d' .github/workflows/setup.yml
+  sed -i.bak '/rust-cache/d; /cargo/d; /mask sql/d; /^env:/,/^$/d' .github/workflows/setup.yml
   sed -i.bak '/mask sql/d; /^env:/,/^$/d' .github/workflows/nix.yml
   sed -i.bak 's/, "rust"//; s/, `package.json` and `rust-toolchain.toml`/ and `package.json`/; /cargo/d' mise.toml
   sed -i.bak '/@generateRustEnv/d' .env.schema

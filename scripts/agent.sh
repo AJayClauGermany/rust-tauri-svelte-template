@@ -40,9 +40,10 @@ if [[ "$1" == --inside-varlock ]]; then
 fi
 
 # On Linux, files that do not exist yet cannot be protected. Without this, an agent could create
-# `.env.local` with a command in it, which varlock would run outside the sandbox.
+# `.env.local` with a command in it, which varlock would run outside the sandbox. Nor can folders be made
+# writable before they exist, such as `~/.cache`.
 touch .env .env.local
-mkdir -p ~/.config/{fence,git,mise,varlock} ~/.local/share/mise
+mkdir -p ~/.cache ~/.config/{fence,git,mise,varlock} ~/.local/share/mise
 
 if [[ "$(uname)" == Linux ]]; then
   # Where the system forbids private networks, fence continues without one, and programs that ignore
@@ -63,7 +64,6 @@ esac
 
 if grep -qE '^#.*@proxy\(' .env.schema; then
   # Not in `/tmp`, of which the sandbox has its own.
-  mkdir -p ~/.cache
   AGENT_PROXY_DIRECTORY="$(mktemp -d ~/.cache/agent-proxy.XXXXXX)"
   export AGENT_PROXY_DIRECTORY
   trap 'rm -rf "$AGENT_PROXY_DIRECTORY"' EXIT
