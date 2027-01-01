@@ -7,9 +7,22 @@ import { defineConfig, devices } from "@playwright/test";
 // Cloud sandboxes may ship their own Chromium, whose version rarely matches Playwright's.
 const preinstalled = path.join(process.env["PLAYWRIGHT_BROWSERS_PATH"] ?? "", "chromium");
 // The full browser, because Playwright's default headless shell lacks notifications and installing.
-const launchOptions = existsSync(preinstalled)
+const browser = existsSync(preinstalled)
   ? { executablePath: preinstalled }
   : { channel: "chromium" };
+
+// Keeps Chromium within what fence allows on macOS. docs/sandbox.md says more.
+const isFencedMac = process.platform === "darwin" && process.env["FENCE_SANDBOX"] !== undefined;
+if (isFencedMac) {
+  // The only folder where fence allows sockets. Chromium ignores `TMPDIR`.
+  process.env["MAC_CHROMIUM_TMPDIR"] = "/tmp/fence";
+  // Instead of a folder in `~/Library`, which is read-only.
+  process.env["BREAKPAD_DUMP_LOCATION"] = "/tmp/fence/crashpad";
+}
+// Without this, Chromium reads `kern.hv_vmm_present`, and crashes because fence forbids it. It replaces
+// the features that Playwright disables, because Chromium only uses the last list.
+const args = isFencedMac ? ["--disable-features=PartitionAllocMemoryTagging"] : [];
+const launchOptions = { ...browser, args };
 
 const isCI = process.env["CI"] !== undefined;
 

@@ -85,6 +85,20 @@
       "~/.local/share/direnv/**",
     ],
   },
+  "macos": {
+    "mach": {
+      // How the processes of Chromium find each other, for `mask look` and the tests. Each name ends in a
+      // number that changes. `web/playwright.config.ts` avoids what else the sandbox would block.
+      "lookup": [
+        "com.google.chrome.for.testing.MachPortRendezvousServer.*",
+        "org.chromium.crashpad.child_port_handshake.*",
+      ],
+      "register": [
+        "com.google.chrome.for.testing.MachPortRendezvousServer.*",
+        "org.chromium.crashpad.child_port_handshake.*",
+      ],
+    },
+  },
   "command": {
     // Nix and some distributions have one program for `chroot`, `cat` and all the others. Forbidding one
     // forbids all. `chroot` needs root, which agents do not have.
