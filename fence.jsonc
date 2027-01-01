@@ -87,16 +87,10 @@
   },
   "macos": {
     "mach": {
-      // How the processes of Chromium find each other, for `mask look` and the tests. Each name ends in a
-      // number that changes. `web/playwright.config.ts` avoids what else the sandbox would block.
-      "lookup": [
-        "com.google.chrome.for.testing.MachPortRendezvousServer.*",
-        "org.chromium.crashpad.child_port_handshake.*",
-      ],
-      "register": [
-        "com.google.chrome.for.testing.MachPortRendezvousServer.*",
-        "org.chromium.crashpad.child_port_handshake.*",
-      ],
+      // How the processes of Chromium's headless shell find each other, for `mask look` and the tests. The
+      // number of the process is at the end.
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+      "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
     },
   },
   "command": {

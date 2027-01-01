@@ -45,6 +45,7 @@ fi
 """
 
 # Runs last, once the tools are installed.
+# Chromium comes with its headless shell, which the sandbox needs on macOS.
 [tasks.bootstrap]
 description = "Install the frontend's packages, and the browser for its tests"
-run = ["pnpm install", "pnpm --filter web exec playwright install --no-shell chromium"]
+run = ["pnpm install", "pnpm --filter web exec playwright install chromium"]
