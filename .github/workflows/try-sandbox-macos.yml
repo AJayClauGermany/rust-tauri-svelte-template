@@ -16,39 +16,40 @@ jobs:
         with:
           bootstrap: true
           bootstrap_args: --yes
-      - name: Outside of the sandbox
+      - name: Warm up outside of the sandbox
         run: pnpm look /
-      - name: Sandbox works
-        run: scripts/agent.sh --check
-      - name: With the fix
-        id: fixed
-        continue-on-error: true
+      - name: Every combination
         run: |
-          rm -rf web/.screenshots
-          log stream --style compact --predicate 'eventMessage CONTAINS "_SBX"' >"$RUNNER_TEMP/fixed.log" 2>&1 &
-          sleep 3
-          scripts/agent.sh pnpm look /
-          ls -la web/.screenshots
-      - name: Browser tests with the fix
-        id: tests
-        continue-on-error: true
-        run: scripts/agent.sh pnpm -C web test
-      - name: End-to-end tests with the fix
-        id: e2e
-        continue-on-error: true
-        run: scripts/agent.sh pnpm -C web e2e
-      - name: Without turning off the feature, which should fail
-        id: control
-        continue-on-error: true
-        run: |
-          sed -i '' 's/PartitionAllocMemoryTagging/NoSuchFeature/' web/playwright.config.ts
-          scripts/agent.sh pnpm look /
-      - name: What was blocked
-        if: always()
-        run: |
-          pkill -f 'log stream' || true
-          sed -E 's/CMD64_[A-Za-z0-9+=\/_-]*//' "$RUNNER_TEMP/fixed.log" | grep -oE 'Sandbox: .*' | sed -E 's/\([0-9]+\)//' | sort | uniq -c | sort -rn | head -60 || true
-      - name: Result
-        run: |
-          echo "look=${{ steps.fixed.outcome }} tests=${{ steps.tests.outcome }} e2e=${{ steps.e2e.outcome }} control=${{ steps.control.outcome }}"
-          [[ "${{ steps.fixed.outcome }}${{ steps.tests.outcome }}${{ steps.e2e.outcome }}${{ steps.control.outcome }}" == successsuccesssuccessfailure ]]
+          cat >web/scripts/try.ts <<'TS'
+          import { chromium } from "@playwright/test";
+          const metrics = "--metrics-recording-only";
+          const feature = "--disable-features=PartitionAllocMemoryTagging";
+          const all = { MAC_CHROMIUM_TMPDIR: "/tmp/fence", BREAKPAD_DUMP_LOCATION: "/tmp/fence/crashpad" };
+          const tries: [string, string[], string[], Record<string, string>][] = [
+            ["nothing", [], [], {}],
+            ["folders", [], [], all],
+            ["folders+feature", [], [feature], all],
+            ["metrics", [metrics], [], {}],
+            ["metrics+tmpdir", [metrics], [], { MAC_CHROMIUM_TMPDIR: "/tmp/fence" }],
+            ["metrics+crashes", [metrics], [], { BREAKPAD_DUMP_LOCATION: "/tmp/fence/crashpad" }],
+            ["metrics+folders", [metrics], [], all],
+            ["metrics+folders+feature", [metrics], [feature], all],
+          ];
+          for (const [name, ignoreDefaultArgs, args, env] of tries) {
+            for (let i = 0; i < 2; i++) {
+              let result = "ok";
+              try {
+                const b = await chromium.launch({ channel: "chromium", ignoreDefaultArgs, args, env: { ...process.env, ...env } as Record<string, string>, timeout: 20000 });
+                const p = await b.newPage();
+                await p.goto("data:text/html,<h1>hi</h1>");
+                await p.waitForTimeout(3000);
+                result = `ok ${(await p.screenshot()).length}`;
+                await b.close();
+              } catch (e) {
+                result = String(e).split("\n").filter((l) => /^Error|Target|\[err\]/.test(l)).slice(0, 4).join(" | ").slice(0, 500);
+              }
+              console.log(`TRY ${name}: ${result}`);
+            }
+          }
+          TS
+          scripts/agent.sh node web/scripts/try.ts
