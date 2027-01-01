@@ -41,3 +41,22 @@ jobs:
       # Ubuntu forbids the private networks that the sandbox needs, unless told otherwise.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: mask sandbox
+      - run: scripts/agent.sh scripts/docs.sh check
+      - run: scripts/agent.sh cargo deny check
+
+  # macOS forbids things in another way than Linux, which some programs cannot handle.
+  sandbox-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          bootstrap: true
+          bootstrap_args: --yes
+      # Downloads archgate's program, which the sandbox does not allow.
+      - run: scripts/docs.sh check
+      # The same for crates, because a new computer has no `~/.cargo/registry`.
+      - run: cargo fetch --locked
+      - run: mask sandbox
+      - run: scripts/agent.sh scripts/docs.sh check
+      - run: scripts/agent.sh cargo deny check

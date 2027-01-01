@@ -7,6 +7,9 @@ What changed in the template, for projects that were made from it. A project doe
 **Fixed**
 
 - **Chromium crashed in the sandbox on macOS,** so agents could not use `mask look` or test components. Take over `macos` in `fence.jsonc`, `launchOptions` in `web/playwright.config.ts`, and `[tasks.bootstrap]` in `mise.toml`. Then run `mise bootstrap` outside of the sandbox, which installs the browser that works there. [Browsers on macOS](https://github.com/AJayClauGermany/rust-tauri-svelte-template/blob/main/docs/sandbox.md#browsers-on-macos) says what still needs the full browser.
+- **`mask check docs` failed without a message in the sandbox on macOS,** and could pass without running a single rule if something was piped into it. Take over `run_archgate` and its two uses in `scripts/docs.sh`.
+- **`cargo deny check` failed in the sandbox,** because it could not write to `~/.cargo`. Take over `db-path` in `deny.toml`, and the line with `mkdir` in `scripts/agent.sh`.
+- **The Setup workflow also tries this in the sandbox,** on Linux and macOS. Take over `.github/workflows/setup.yml`.
 
 ## 2026-12-29
 

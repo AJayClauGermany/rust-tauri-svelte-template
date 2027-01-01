@@ -4,6 +4,8 @@
 all-features = true
 
 [advisories]
+# The sandbox for agents may write here, but not to the usual place in `~/.cargo`.
+db-path = "~/.cache/cargo-deny"
 # Only fail on unmaintained crates we depend on directly; Tauri's GTK 3 bindings are unmaintained.
 unmaintained = "workspace"
 

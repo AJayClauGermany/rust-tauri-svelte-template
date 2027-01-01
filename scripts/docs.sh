@@ -38,12 +38,19 @@ next_document() {
   openspec status --change "$1" | sed -n 's/^\[ \] //p' | head -n 1
 }
 
+# Starts in `docs`, because archgate reads `.env.local` where it starts. The sandbox forbids that, and on
+# macOS, archgate then stops without saying why. It finds the repository by itself. Without `/dev/null`,
+# it takes piped input for a list of files, and may pass without running a single rule.
+run_archgate() (
+  cd docs && archgate "$@" </dev/null
+)
+
 check_rules() {
   local format=console
   [[ -z "${GITHUB_ACTIONS:-}" ]] || format=github
   # Git would only report the new name of a renamed file, which hides that the old one is gone.
   GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.renames GIT_CONFIG_VALUE_0=false \
-    archgate check --strict --output "$format"
+    run_archgate check --strict --output "$format"
 }
 
 # The archive is one folder deeper, so links that lead out of a change need another `../`.
@@ -128,7 +135,7 @@ case "${1:-} $#" in
     check_rules
     ;;
   "decide 3")
-    archgate adr create --domain "$2" --title "$3" --body "$(cat docs/decision-template.md)"
+    run_archgate adr create --domain "$2" --title "$3" --body "$(cat docs/decision-template.md)"
     ;;
   "check 1") check ;;
   *) usage ;;
