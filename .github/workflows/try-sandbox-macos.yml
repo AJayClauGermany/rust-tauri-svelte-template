@@ -18,38 +18,33 @@ jobs:
           bootstrap_args: --yes
       - name: Warm up outside of the sandbox
         run: pnpm look /
-      - name: Every combination
+      - name: Call stack
         run: |
           cat >web/scripts/try.ts <<'TS'
           import { chromium } from "@playwright/test";
-          const metrics = "--metrics-recording-only";
-          const feature = "--disable-features=PartitionAllocMemoryTagging";
-          const all = { MAC_CHROMIUM_TMPDIR: "/tmp/fence", BREAKPAD_DUMP_LOCATION: "/tmp/fence/crashpad" };
-          const tries: [string, string[], string[], Record<string, string>][] = [
-            ["nothing", [], [], {}],
-            ["folders", [], [], all],
-            ["folders+feature", [], [feature], all],
-            ["metrics", [metrics], [], {}],
-            ["metrics+tmpdir", [metrics], [], { MAC_CHROMIUM_TMPDIR: "/tmp/fence" }],
-            ["metrics+crashes", [metrics], [], { BREAKPAD_DUMP_LOCATION: "/tmp/fence/crashpad" }],
-            ["metrics+folders", [metrics], [], all],
-            ["metrics+folders+feature", [metrics], [feature], all],
-          ];
-          for (const [name, ignoreDefaultArgs, args, env] of tries) {
-            for (let i = 0; i < 2; i++) {
-              let result = "ok";
-              try {
-                const b = await chromium.launch({ channel: "chromium", ignoreDefaultArgs, args, env: { ...process.env, ...env } as Record<string, string>, timeout: 20000 });
-                const p = await b.newPage();
-                await p.goto("data:text/html,<h1>hi</h1>");
-                await p.waitForTimeout(3000);
-                result = `ok ${(await p.screenshot()).length}`;
-                await b.close();
-              } catch (e) {
-                result = String(e).split("\n").filter((l) => /^Error|Target|\[err\]/.test(l)).slice(0, 4).join(" | ").slice(0, 500);
-              }
-              console.log(`TRY ${name}: ${result}`);
+          const env = { ...process.env, MAC_CHROMIUM_TMPDIR: "/tmp/fence", BREAKPAD_DUMP_LOCATION: "/tmp/fence/crashpad" } as Record<string, string>;
+          for (const [name, options] of [
+            ["full", { channel: "chromium" }],
+            ["full, no metrics switch", { channel: "chromium", ignoreDefaultArgs: ["--metrics-recording-only"] }],
+            ["headless shell", {}],
+          ] as const) {
+            try {
+              const b = await chromium.launch({ ...options, env, timeout: 20000 });
+              const p = await b.newPage();
+              await p.goto("data:text/html,<h1>hi</h1>");
+              await p.waitForTimeout(3000);
+              console.log(`TRY ${name}: ok ${(await p.screenshot()).length}`);
+              await b.close();
+            } catch (e) {
+              console.log(`TRY ${name}: ${String(e).split("\n").filter((l) => /^Error|Target|\[err\]/.test(l)).slice(0, 3).join(" | ").slice(0, 400)}`);
             }
           }
           TS
+          pnpm --filter web exec playwright install --only-shell chromium
           scripts/agent.sh node web/scripts/try.ts
+          sleep 3
+          find /tmp/fence/crashpad -name '*.dmp'
+          for dump in $(find /tmp/fence/crashpad -name '*.dmp' | head -2); do
+            echo "DUMP $dump"
+            lldb --batch -c "$dump" -o "bt 70" -o "image list -o -f -h" 2>&1 | grep -E "frame #|Chrome for Testing Framework$|stop reason" | cut -c1-240
+          done
