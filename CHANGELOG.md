@@ -2,6 +2,12 @@
 
 What changed in the template, for projects that were made from it. A project does not get these changes by itself: take over what it needs, from the files that are named. Its `README.md` says from which day its template is. Projects from before this file have no such line, but their first commit has a date.
 
+## 2027-01-01
+
+**Fixed**
+
+- **Chromium crashed in the sandbox on macOS,** so agents could not use `mask look` or test components. Take over `macos` in `fence.jsonc`, `launchOptions` in `web/playwright.config.ts`, and `[tasks.bootstrap]` in `mise.toml`. Then run `mise bootstrap` outside of the sandbox, which installs the browser that works there. [Browsers on macOS](https://github.com/AJayClauGermany/rust-tauri-svelte-template/blob/main/docs/sandbox.md#browsers-on-macos) says what still needs the full browser.
+
 ## 2026-12-29
 
 **Fixed**

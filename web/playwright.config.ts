@@ -6,10 +6,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Cloud sandboxes may ship their own Chromium, whose version rarely matches Playwright's.
 const preinstalled = path.join(process.env["PLAYWRIGHT_BROWSERS_PATH"] ?? "", "chromium");
-// The full browser, because Playwright's default headless shell lacks notifications and installing.
+// The full browser crashes in the sandbox on macOS. docs/sandbox.md says why.
+const isFencedMac = process.platform === "darwin" && process.env["FENCE_SANDBOX"] !== undefined;
+// Otherwise the full browser, because Playwright's headless shell lacks notifications and installing.
 const launchOptions = existsSync(preinstalled)
   ? { executablePath: preinstalled }
-  : { channel: "chromium" };
+  : { channel: isFencedMac ? "chromium-headless-shell" : "chromium" };
 
 const isCI = process.env["CI"] !== undefined;
 

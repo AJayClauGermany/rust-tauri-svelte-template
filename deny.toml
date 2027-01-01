@@ -6,9 +6,6 @@ all-features = true
 [advisories]
 # Only fail on unmaintained crates we depend on directly; Tauri's GTK 3 bindings are unmaintained.
 unmaintained = "workspace"
-ignore = [
-  { id = "RUSTSEC-2026-0724", reason = "tauri-plugin-notification needs zbus 5, which has no fix. Another program of the same user could stop the notifications of the app, nothing else. Remove this once the plugin uses zbus 6" },
-]
 
 [bans]
 multiple-versions = "allow"

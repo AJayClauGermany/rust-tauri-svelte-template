@@ -10,3 +10,16 @@ If `FENCE_SANDBOX` is set, you are in it:
 - Values of secrets are hidden. Read `.env.schema`, and ask the user to run `mask env`.
 
 Do not work around a limit. Say what was blocked and why you need it.
+
+<!-- #region web -->
+
+## Browsers on macOS
+
+Chromium always reads `kern.hv_vmm_present` when it starts, and crashes if it may not. fence forbids it, and has no setting for that. So in the sandbox on macOS, `web/playwright.config.ts` uses Chromium's headless shell, which does not read it. `mask look` and `mask test web` work with it.
+
+These need the full browser, so run them outside of the sandbox:
+
+- `mask e2e web`. In the sandbox, the tests for notifications and for installing the app fail.
+- `mask browser`.
+
+<!-- #endregion web -->

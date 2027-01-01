@@ -85,6 +85,14 @@
       "~/.local/share/direnv/**",
     ],
   },
+  "macos": {
+    "mach": {
+      // How the processes of Chromium's headless shell find each other, for `mask look` and the tests. The
+      // number of the process is at the end.
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+      "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+    },
+  },
   "command": {
     // Nix and some distributions have one program for `chroot`, `cat` and all the others. Forbidding one
     // forbids all. `chroot` needs root, which agents do not have.
